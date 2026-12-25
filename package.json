@@ -1,0 +1,16 @@
+{
+  "name": "stepfun-observer",
+  "version": "0.4.0-beta.1",
+  "description": "Local StepCode Observer installer",
+  "repository": "github:RaySong513/StepFun-StepCode-Observer",
+  "type": "module",
+  "bin": { "stepfun-observer": "dist/cli.js" },
+  "engines": { "node": ">=22.14" },
+  "files": ["dist/*.js", "payload/*.js", "payload/*.cjs", "payload/*.css", "vendor/preload_hud.js", "vendor/LICENSE", "stepfun/*.png", "assets/sounds/*.wav"],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test tests/installer.test.mjs tests/sessions.test.cjs tests/stepseis.test.cjs"
+  },
+  "devDependencies": { "@types/node": "22.15.30", "typescript": "5.9.3" }
+}

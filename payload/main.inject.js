@@ -49,7 +49,7 @@
     let config;
     try {
       const info = await fs.lstat(file);
-      if (!info.isFile() || (info.mode & 0o077)) throw new Error("Invalid config permissions");
+      if (!info.isFile() || (process.platform !== "win32" && (info.mode & 0o077))) throw new Error("Invalid config permissions");
       config = JSON.parse(await fs.readFile(file, "utf8"));
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
@@ -96,7 +96,7 @@
       headers: {
         Authorization: `Bearer ${apiKey}`,
         Accept: "application/json",
-        "User-Agent": "stepthesis-observer/0.3.2"
+        "User-Agent": "stepthesis-observer/0.4.0-beta.1"
       },
       redirect: "error",
       signal: AbortSignal.timeout(15_000)

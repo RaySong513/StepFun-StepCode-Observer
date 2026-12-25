@@ -7,12 +7,13 @@ const payload = name => fs.readFileSync(path.join(__dirname, '../payload', name)
 
 test('StepThesis key replacement, isolation and balance refresh', async t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'stepseis-test-'));
-  const originalHome = process.env.HOME;
+  const homeKey = process.platform === 'win32' ? 'USERPROFILE' : 'HOME';
+  const originalHome = process.env[homeKey];
   t.after(() => {
-    process.env.HOME = originalHome;
+    process.env[homeKey] = originalHome;
     fs.rmSync(home, { recursive: true, force: true });
   });
-  process.env.HOME = home;
+  process.env[homeKey] = home;
   assert.equal(os.homedir(), home);
   const file = path.join(home, '.config/stepseis-observer/config.json');
   const url = 'https://api.example.com/usage';
@@ -31,7 +32,7 @@ test('StepThesis key replacement, isolation and balance refresh', async t => {
   const env = {STEPSEIS_API_KEY:'env-key'};
   const register = new Function('ipcMain','trustedWindow','options','fetch','process',payload('main.inject.js'));
   register({handle: (channel, handler) => handlers[channel] = handler},
-    event => assert.equal(event, sender), {}, fetch, {env});
+    event => assert.equal(event, sender), {}, fetch, {env, platform:process.platform});
   const save = (event,key,address=url) => handlers['stepseis-observer:save-key'](event,key,address);
   const endpoint = handlers['stepseis-observer:get-endpoint'];
   const balance = handlers['stepseis-observer:balance'];
@@ -43,7 +44,7 @@ test('StepThesis key replacement, isolation and balance refresh', async t => {
   respond = () => reply(2);
   assert.equal((await balance(sender)).remaining, 8);
   assert.deepEqual(await save(sender,' first-key\n'), {ok:true});
-  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(file).mode & 0o777, 0o600);
   for (const value of ['', 'a\nb', ' ', null, 'a b']) {
     assert.equal((await save(sender,value)).ok, false);
   }
@@ -68,6 +69,7 @@ test('StepThesis key replacement, isolation and balance refresh', async t => {
   assert.deepEqual(calls, ['Bearer env-key','Bearer first-key','Bearer second-key']);
   respond = () => { throw new Error('second-key'); };
   await assert.rejects(balance(sender,true), {message:'余额查询失败'});
+  if (process.platform === 'win32') return;
   fs.chmodSync(path.dirname(file),0o500);
   try {
     if (process.getuid() !== 0) assert.deepEqual(await save(sender,'third-key'), {ok:false});

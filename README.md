@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/stepfun-stepcode-observer-title.png" alt="StepFun StepCode Observer" width="900">
   <p>在 StepCode 对话旁查看上下文、工具调用和每轮费用估算。</p>
-  <p><strong>v0.3.2</strong> · macOS · StepCode 1.1.1</p>
+  <p><strong>v0.4.0-beta.1</strong> · Node.js · StepCode 1.1.1</p>
   <p><a href="#安装">安装</a> · <a href="#使用挂件">使用挂件</a> · <a href="#费用怎么算">费用怎么算</a> · <a href="#升级与卸载">升级与卸载</a></p>
 </div>
 
@@ -12,42 +12,25 @@
 | <img src="stepfun/idle.png" width="104" alt="待机"> | <img src="stepfun/eat.png" width="104" alt="思考"> | <img src="stepfun/wait.png" width="104" alt="等待确认"> | <img src="stepfun/grin.png" width="104" alt="完成"> | <img src="stepfun/xd.png" width="104" alt="点击"> |
 
 > [!IMPORTANT]
-> 这是非官方本地补丁。安装器会修改 StepCode 的 `app.asar` 和 `Info.plist`，并对应用进行本机 ad-hoc 重签。仅支持通过文件哈希检查的 macOS 版 StepCode 1.1.1。请保留原版安装程序，应用更新可能覆盖补丁。
+> 这是非官方本地补丁，会修改 StepCode 的 `app.asar`。macOS 还会修改 `Info.plist` 并使用原有权限在本机重新签名。请保留原版安装程序。仅接受 StepCode 1.1.1 且主进程与预加载脚本哈希均匹配的构建。
 
 ## 安装
 
-需要 Python 3.9 或更高版本。建议安装 Node.js 20 或更高版本，以便安装器检查 JavaScript 语法。无需安装第三方依赖。
+需要 Node.js 22.14+（含 npm 和 npx）。以下 GitHub 预览版命令还需要 Git，首次使用会下载源码和 TypeScript 构建依赖。尚未发布到 npm 注册表。请先保存工作，完全退出 StepCode。
 
-1. [下载 ZIP](https://github.com/RaySong513/StepFun-StepCode-Observer/archive/refs/heads/main.zip) 并解压，在解压后的目录打开终端。也可以用 Git 获取源码。
+```bash
+npx --yes "github:RaySong513/StepFun-StepCode-Observer#feat/node-installer-v0.4" install
+```
 
-   ```bash
-   git clone https://github.com/RaySong513/StepFun-StepCode-Observer.git
-   cd StepFun-StepCode-Observer
-   ```
+将末尾的 `install` 换成 `doctor` 可先做只读检查。若自动定位失败，追加 `--app "应用目录"`。请指定 macOS 的 StepCode.app 或 Windows、Linux 包含 resources 的安装目录。安装器需要对应用目录及其父目录有写权限，不会自动提升权限。
 
-2. 保存工作，按 **⌘Q** 完全退出 StepCode。检查原版应用和补丁兼容性。这两条命令不会修改应用。
+| 平台 | 支持范围 |
+| --- | --- |
+| macOS | 已用原版 ASAR 和独立签名测试应用验证。安装前后检查深层签名，签名异常会停止。 |
+| Windows（实验） | 识别常见安装目录和 StepCode.exe。只接受明确未启用内嵌 ASAR 校验的兼容构建，不修改 EXE。 |
+| Linux（实验） | 支持可写的解包目录，进程检查需要 pgrep。暂不支持只读 AppImage、Snap 等挂载目录。 |
 
-   ```bash
-   python3 stepcode_hud_patch.py check
-   python3 stepcode_hud_patch.py dry-run
-   ```
-
-3. 确认签名与完整性检查通过、没有旧补丁或备份，并且试运行成功后，安装并复查。
-
-   ```bash
-   python3 stepcode_hud_patch.py install
-   python3 stepcode_hud_patch.py check
-   ```
-
-4. 确认输出包含以下结果，再打开 StepCode。
-
-   ```text
-   HUD markers: main=True, preload=True, legacy=False
-   ASAR integrity hash matches: True
-   Code signature valid: True
-   ```
-
-默认应用路径为 `/Applications/StepCode.app`。如果安装在其他位置，给每条命令追加 `--app "/实际路径/StepCode.app"`。
+Windows 和 Linux 已有模拟测试，尚未验证真实客户端。版本号相同的不同构建也可能被拒绝。
 
 ## 使用挂件
 
@@ -85,7 +68,7 @@
 }
 ```
 
-**本机配置**。配置以明文保存在 `~/.config/stepseis-observer/config.json`，权限为 `0600`。文件不存在时，挂件仅使用同时设置的 `STEPSEIS_API_URL` 和 `STEPSEIS_API_KEY`。旧版单独的 `api_key` 文件不会自动匹配新地址。从旧版升级时，请在设置里重新录入地址和密钥，确认正常后可移除旧密钥文件。不要提交配置文件、接口地址或真实密钥。
+**本机配置**。配置以明文保存在 `~/.config/stepseis-observer/config.json`，macOS 和 Linux 权限为 `0600`，Windows 依赖用户目录的访问权限。文件不存在时，挂件仅使用同时设置的 `STEPSEIS_API_URL` 和 `STEPSEIS_API_KEY`。旧版单独的 `api_key` 文件不会自动匹配新地址。从旧版升级时，请在设置里重新录入地址和密钥，确认正常后可移除旧密钥文件。不要提交配置文件、接口地址或真实密钥。
 
 ## 费用怎么算
 
@@ -102,31 +85,25 @@ StepThesis 返回账户累计用量。挂件取开轮前 90 秒内最近的快�
 
 ## 升级与卸载
 
-完全退出 StepCode，然后运行以下命令。升级时先卸载旧版，确认恢复成功后再按安装步骤操作。
+完全退出 StepCode。使用目标版本的安装器运行 `update`，它会从原版备份重建补丁，保留用户设置。支持迁移签名完整且备份匹配的 macOS v0.3.2。
 
 ```bash
-python3 stepcode_hud_patch.py uninstall
-python3 stepcode_hud_patch.py check
+npx --yes "github:RaySong513/StepFun-StepCode-Observer#feat/node-installer-v0.4" update
+npx --yes "github:RaySong513/StepFun-StepCode-Observer#feat/node-installer-v0.4" uninstall
 ```
 
-备份位于应用包内的 `Contents/Resources/.stepcode-antigravity-observer-backup`。成功卸载会恢复应用文件并移除备份，保留本机密钥。若不再使用，可自行删除上述配置文件并取消相应环境变量。
-
-### 常见问题
-
-- **写入被拒绝**。确认 StepCode 已完全退出，并检查 macOS「系统设置 → 隐私与安全性 → App 管理」中运行安装命令的终端是否有权限。
-- **已有备份或补丁标记**。请勿强行覆盖或手动删除备份。先确认安装的补丁版本，使用对应版本的卸载命令。
-- **版本、哈希或签名检查失败**。停止安装，保留备份，并恢复受支持的原版应用后重试。
+两条命令按需选择。卸载会恢复原版并保留用户配置。原版备份位于 app.asar 同级的 `.stepcode-antigravity-observer-backup`。安装、更新、卸载遇到写入或验证错误会尝试恢复操作前快照。断电、强制终止或回滚失败时请保留应用同级的隐藏事务目录（名称以 `.observer-transaction` 结尾）和原版备份，停止重试。StepCode 自身更新可能覆盖插件，检测到应用与记录不一致时安装器会停止。
 
 ## 开发与测试
 
-`stepcode_hud_patch.py` 负责打包、校验、安装和恢复。`payload/` 包含余额查询、会话统计、面板和主题。`stepfun/` 包含五张 540 × 540 透明 PNG，`assets/sounds/` 包含交互音效。
-
 ```bash
-python3 -B -m unittest discover -s tests -v
-node --test tests/*.test.cjs
+npm ci
+npm test
+npm pack
+npx --offline --yes --package=./stepfun-observer-0.4.0-beta.1.tgz stepfun-observer --help
 ```
 
-应用包测试需要本机原版或安装备份。密钥测试使用独立临时目录和模拟响应，无需真实账户。提交问题时请隐去密钥、会话内容、文件路径和账户信息。
+本地包命令无需 Git，将 `--help` 换成操作名即可。运行时仅使用 Node.js 内置模块和系统工具。测试在临时目录模拟三种布局，存在本机原版备份时额外验证真实 ASAR。提交问题前请隐去密钥、会话内容、文件路径和账户信息。
 
 ## 致谢
 
