@@ -1,16 +1,50 @@
 {
   "name": "stepfun-observer",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0",
   "description": "Local StepCode Observer installer",
   "repository": "github:RaySong513/StepFun-StepCode-Observer",
   "type": "module",
-  "bin": { "stepfun-observer": "dist/cli.js" },
-  "engines": { "node": ">=22.14" },
-  "files": ["dist/*.js", "payload/*.js", "payload/*.cjs", "payload/*.css", "vendor/preload_hud.js", "vendor/LICENSE", "stepfun/*.png", "assets/sounds/*.wav"],
+  "bin": {
+    "stepfun-observer": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "files": [
+    "dist/archive.js",
+    "dist/cli.js",
+    "dist/installer.js",
+    "dist/platform.js",
+    "vendor/preload_hud.js",
+    "vendor/LICENSE",
+    "payload/bubble.override.js",
+    "payload/card.override.js",
+    "payload/compat.inject.cjs",
+    "payload/main.inject.js",
+    "payload/sessions.js",
+    "payload/settings.override.js",
+    "payload/sky.css",
+    "stepfun/eat.png",
+    "stepfun/grin.png",
+    "stepfun/idle.png",
+    "stepfun/wait.png",
+    "stepfun/xd.png",
+    "assets/sounds/boing_press.wav",
+    "assets/sounds/boing_release.wav",
+    "assets/sounds/combo_chime.wav",
+    "assets/sounds/duck_press.wav",
+    "assets/sounds/duck_release.wav",
+    "assets/sounds/nya_press.wav",
+    "assets/sounds/nya_release.wav"
+  ],
   "scripts": {
     "build": "tsc",
+    "check:release": "npm run build && node scripts/check-release.mjs",
     "prepare": "npm run build",
     "test": "npm run build && node --test tests/installer.test.mjs tests/sessions.test.cjs tests/stepseis.test.cjs"
   },
-  "devDependencies": { "@types/node": "22.15.30", "typescript": "5.9.3" }
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "typescript": "5.9.3"
+  }
 }

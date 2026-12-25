@@ -1,0 +1,40 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync, lstatSync } from 'node:fs'
+
+const read = path => readFileSync(path, 'utf8')
+const pkg = JSON.parse(read('package.json'))
+const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean)
+const allowed = new Set(['package.json', 'README.md', ...pkg.files])
+const sensitive = /(?:^|[/\\])(?:\.env(?:\..*)?|\.npmrc|\.DS_Store|api_key|config\.json|.*observer-(?:backup|transaction))$|\.(?:pem|key|p12|asar|log|zip|tgz)$/i
+const secrets = /(?:\/Users\/|\/home\/|[a-z]:\\+Users\\+)[^\s/\\]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_|npm_|sk-)[\w-]{20,}|Bearer\s+[A-Za-z0-9._~-]{20,}|(?:api[_-]?key|password|token)["']?\s*[:=]\s*["'][^"'\s]{16,}["']/i
+const domains = new Set(['github.com','img.shields.io','www.w3.org','registry.npmjs.org','example.com','api.example.com','other.example.com'])
+for (const path of new Set([...tracked, ...allowed])) {
+  if (sensitive.test(path) || !lstatSync(path).isFile()) throw Error('Unexpected file in source or package')
+  if (/\.(png|wav)$/.test(path)) {
+    const data = readFileSync(path)
+    const png = path.endsWith('.png')
+    let i = png ? 8 : 12
+    while (i < data.length) {
+      const size = png ? data.readUInt32BE(i) : data.readUInt32LE(i + 4)
+      const pos = png ? i + 4 : i
+      const type = data.toString('ascii', pos, pos + 4)
+      if (!(png ? ['IHDR','IDAT','sRGB','IEND'] : ['fmt ','data']).includes(type))
+        throw Error('Unexpected image or audio metadata')
+      i += png ? size + 12 : size + 8 + size % 2
+    }
+    if (i !== data.length) throw Error('Invalid media length')
+    continue
+  }
+  const text = read(path)
+  if (secrets.test(text)) throw Error('Possible private path or credential. Inspect locally.')
+  for (const [url] of text.matchAll(/https?:\/\/[^\s"'<>()`]+/gi)) {
+    if (!domains.has(new URL(url).hostname)) throw Error('Unexpected URL host. Inspect locally.')
+  }
+}
+
+// Check the actual npm file list without logging matching text or credentials.
+const [pack] = JSON.parse(execFileSync(process.execPath,
+  [process.env.npm_execpath, 'pack', '--ignore-scripts', '--json'], {encoding:'utf8'}))
+if (pack.files.length !== allowed.size || pack.files.some(f => !allowed.has(f.path)))
+  throw Error('Unexpected package contents')
+console.log(`Checked ${tracked.length} tracked files and ${allowed.size} package files · ${pack.filename}`)

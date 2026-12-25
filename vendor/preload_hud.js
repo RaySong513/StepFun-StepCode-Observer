@@ -1210,7 +1210,7 @@
     }
 
     bootHud();
-  } catch (err) {
-    try { console.error('[StepThesis Observer] preload error:', err); } catch {}
+  } catch {
+    console.error('[StepFun Observer] 挂件启动失败')
   }
 })();
