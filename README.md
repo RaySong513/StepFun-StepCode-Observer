@@ -3,7 +3,7 @@
   <p><strong>右键点开 StepFun，看上下文还剩多少、工具调用了几次、这一轮花了多少。</strong></p>
   <a href="#安装"><img alt="StepCode 1.1.1" src="https://img.shields.io/badge/StepCode-1.1.1-635BFF?style=flat-square"></a>
   <a href="#安装"><img alt="Node.js 22.14+" src="https://img.shields.io/badge/Node.js-22.14%2B-37854A?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white"></a>
-  <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml"><img alt="三平台测试" src="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml/badge.svg?branch=feat%2Fnode-installer-v0.4"></a>
+  <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml"><img alt="三平台测试" src="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <br>
   <a href="#平台"><img alt="macOS v0.4.0" src="https://img.shields.io/badge/macOS-v0.4.0-07877E?style=flat-square&amp;logo=apple"></a>
   <a href="#平台"><img alt="Windows Beta" src="https://img.shields.io/badge/Windows-Beta-2563EB?style=flat-square"></a>
@@ -25,10 +25,10 @@
 > [!IMPORTANT]
 > 非官方本地补丁，仅支持脚本哈希匹配的 **StepCode 1.1.1**。安装会修改 `app.asar`，macOS 还会修改 `Info.plist` 并重新签名。请保留原版安装程序。
 
-准备好 **Node.js 22.14+** 和 **Git**，保存工作并完全退出 StepCode。首次运行会下载源码和构建依赖。
+安装 **Node.js 22.14+**，保存工作并完全退出 StepCode。以下命令直接使用 [v0.4.0 正式包](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.0)，无需 Git 或 Python。
 
 ```bash
-npx --yes "github:RaySong513/StepFun-StepCode-Observer#feat/node-installer-v0.4" install
+npx --yes --package=https://github.com/RaySong513/StepFun-StepCode-Observer/releases/download/v0.4.0/stepfun-observer-0.4.0.tgz stepfun-observer install
 ```
 
 只想检查兼容性？把末尾的 `install` 换成 `doctor`。找不到应用时，追加 `--app "应用目录"`。
@@ -58,14 +58,14 @@ Windows 和 Linux 已通过模拟测试，尚未验证真实客户端。
 
 ## 更新与卸载
 
-完全退出 StepCode，按需选择一条命令。更新保留设置，卸载恢复原版。
+完全退出 StepCode，按需选择一条命令。更新到 v0.4.0 会保留设置，卸载会恢复原版。
 
 ```bash
-npx --yes "github:RaySong513/StepFun-StepCode-Observer#feat/node-installer-v0.4" update
+npx --yes --package=https://github.com/RaySong513/StepFun-StepCode-Observer/releases/download/v0.4.0/stepfun-observer-0.4.0.tgz stepfun-observer update
 ```
 
 ```bash
-npx --yes "github:RaySong513/StepFun-StepCode-Observer#feat/node-installer-v0.4" uninstall
+npx --yes --package=https://github.com/RaySong513/StepFun-StepCode-Observer/releases/download/v0.4.0/stepfun-observer-0.4.0.tgz stepfun-observer uninstall
 ```
 
 写入或验证失败时会尝试自动回滚。请保留备份。[恢复与排查](docs/usage.md#恢复与排查) · [反馈问题](https://github.com/RaySong513/StepFun-StepCode-Observer/issues)

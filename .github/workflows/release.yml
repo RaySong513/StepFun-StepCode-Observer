@@ -1,0 +1,33 @@
+name: GitHub Release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/releases/v*.md']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run check:release
+      - name: Publish checked archive and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          file="stepfun-observer-$version.tgz"
+          notes=".github/releases/v$version.md"
+          test -f "$notes"
+          sha256sum "$file" > "SHA256SUMS-$version.txt"
+          gh release create "v$version" "$file" "SHA256SUMS-$version.txt" \
+            --target "$GITHUB_SHA" --title "StepFun Observer v$version" --notes-file "$notes"
