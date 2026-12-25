@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="stepfun/idle.png" alt="StepFun 待机表情" width="130">
-  <h1>StepFun StepCode Observer</h1>
+  <img src="assets/stepfun-stepcode-observer-title.png" alt="StepFun StepCode Observer" width="900">
   <p>在 StepCode 对话旁查看上下文、工具调用和每轮费用估算。</p>
   <p><strong>v0.3.2</strong> · macOS · StepCode 1.1.1</p>
   <p><a href="#安装">安装</a> · <a href="#使用挂件">使用挂件</a> · <a href="#费用怎么算">费用怎么算</a> · <a href="#升级与卸载">升级与卸载</a></p>
