@@ -73,5 +73,5 @@ npm run check:release
 使用生成的本地包运行（将 `--help` 替换为 `doctor` / `install` / `update` / `uninstall`）：
 
 ```bash
-npx --offline --yes --package=./stepfun-observer-0.4.1.tgz stepfun-observer --help
+npx --offline --yes --package=./stepfun-observer-0.4.2.tgz stepfun-observer --help
 ```

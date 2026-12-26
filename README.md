@@ -1,22 +1,19 @@
 <div align="center">
-  <img src="assets/stepfun-stepcode-observer-title.png" width="900" alt="StepFun StepCode Observer">
+  <img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/banner.webp" width="900" alt="StepFun StepCode Observer">
   <p><strong>右键点开 StepFun，看上下文还剩多少、工具调用了几次、这一轮花了多少。</strong></p>
-  <a href="#安装"><img alt="StepCode 1.1.1" src="https://img.shields.io/badge/StepCode-1.1.1-635BFF?style=flat-square"></a>
-  <a href="#安装"><img alt="Node.js 22.14+" src="https://img.shields.io/badge/Node.js-22.14%2B-37854A?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white"></a>
+  <a href="#安装"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/runtime.svg" alt="StepCode 1.1.1 · Node.js 22.14+"></a>
   <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml"><img alt="三平台测试" src="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <br>
-  <a href="#平台支持"><img alt="macOS v0.4.1" src="https://img.shields.io/badge/macOS-v0.4.1-07877E?style=flat-square&amp;logo=apple"></a>
-  <a href="#平台支持"><img alt="Windows Beta" src="https://img.shields.io/badge/Windows-Beta-2563EB?style=flat-square"></a>
-  <a href="#平台支持"><img alt="Linux Beta" src="https://img.shields.io/badge/Linux-Beta-B65E16?style=flat-square&amp;logo=linux&amp;logoColor=white"></a>
+  <a href="#平台支持"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/platforms.svg" alt="macOS · Windows Beta · Linux Beta"></a>
 </div>
 
 <table align="center">
 <tr>
-<td align="center"><a href="#安装"><img src="stepfun/idle.png" width="104" alt="待机"><br><b>安装</b></a></td>
-<td align="center"><a href="#看会话"><img src="stepfun/eat.png" width="104" alt="思考"><br><b>看会话</b></a></td>
-<td align="center"><a href="#查费用"><img src="stepfun/wait.png" width="104" alt="等待"><br><b>查费用</b></a></td>
-<td align="center"><a href="#更新与卸载"><img src="stepfun/grin.png" width="104" alt="完成"><br><b>更新与卸载</b></a></td>
-<td align="center"><a href="docs/usage.md"><img src="stepfun/xd.png" width="104" alt="点击"><br><b>使用手册</b></a></td>
+<td align="center"><a href="#安装"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/idle.webp" width="104" height="104" alt="StepFun 待机"><br><b>安装</b></a></td>
+<td align="center"><a href="#看会话"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/eat.webp" width="104" height="104" alt="StepFun 思考"><br><b>看会话</b></a></td>
+<td align="center"><a href="#查费用"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/wait.webp" width="104" height="104" alt="StepFun 等待"><br><b>查费用</b></a></td>
+<td align="center"><a href="#更新与卸载"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/grin.webp" width="104" height="104" alt="StepFun 庆祝"><br><b>更新与卸载</b></a></td>
+<td align="center"><a href="docs/usage.md"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/xd.webp" width="104" height="104" alt="StepFun 眨眼"><br><b>使用手册</b></a></td>
 </tr>
 </table>
 
@@ -31,7 +28,7 @@ npx --yes stepfun-observer@latest install
 - 只读检查可将末尾 `install` 换为 `doctor`。
 - 自定义安装目录可追加 `--app "应用目录"`。
 
-如需固定版本，可将 `@latest` 换成 `@0.4.1`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.1) 下载安装包。
+如需固定版本，可将 `@latest` 换成 `@0.4.2`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.2) 下载安装包。
 
 > [!NOTE]
 > 本项目为非官方本地补丁，安装时会自动备份原版文件，修改本地 `app.asar`（macOS 还会更新 `Info.plist` 并重签）。
