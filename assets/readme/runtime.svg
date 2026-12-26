@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="242" height="24" viewBox="0 0 242 24" role="img" aria-label="StepCode 1.1.1 · Node.js 22.14+">
+  <rect width="114" height="24" rx="6" fill="#5746c5"/>
+  <rect x="120" width="122" height="24" rx="6" fill="#267347"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="57" y="16.5">StepCode 1.1.1</text>
+    <text x="181" y="16.5">Node.js 22.14+</text>
+  </g>
+</svg>

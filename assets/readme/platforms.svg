@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="24" viewBox="0 0 316 24" role="img" aria-label="macOS · Windows Beta · Linux Beta">
+  <rect width="76" height="24" rx="6" fill="#08766d"/>
+  <rect x="82" width="126" height="24" rx="6" fill="#2257b5"/>
+  <rect x="214" width="102" height="24" rx="6" fill="#a34c14"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="38" y="16.5">macOS</text>
+    <text x="145" y="16.5">Windows Beta</text>
+    <text x="265" y="16.5">Linux Beta</text>
+  </g>
+</svg>

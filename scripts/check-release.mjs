@@ -7,18 +7,22 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).sp
 const allowed = new Set(['package.json', 'README.md', ...pkg.files])
 const sensitive = /(?:^|[/\\])(?:\.env(?:\..*)?|\.npmrc|\.DS_Store|api_key|config\.json|.*observer-(?:backup|transaction))$|\.(?:pem|key|p12|asar|log|zip|tgz)$/i
 const secrets = /(?:\/Users\/|\/home\/|[a-z]:\\+Users\\+)[^\s/\\]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_|npm_|sk-)[\w-]{20,}|Bearer\s+[A-Za-z0-9._~-]{20,}|(?:api[_-]?key|password|token)["']?\s*[:=]\s*["'][^"'\s]{16,}["']/i
-const domains = new Set(['github.com','img.shields.io','www.w3.org','registry.npmjs.org','example.com','api.example.com','other.example.com'])
+const domains = new Set(['github.com','img.shields.io','cdn.jsdelivr.net','www.w3.org','registry.npmjs.org','example.com','api.example.com','other.example.com'])
 for (const path of new Set([...tracked, ...allowed])) {
   if (sensitive.test(path) || !lstatSync(path).isFile()) throw Error('Unexpected file in source or package')
-  if (/\.(png|wav)$/.test(path)) {
+  if (/\.(png|webp|wav)$/.test(path)) {
     const data = readFileSync(path)
     const png = path.endsWith('.png')
+    const webp = path.endsWith('.webp')
+    if (webp && (data.toString('ascii', 0, 4) !== 'RIFF' || data.toString('ascii', 8, 12) !== 'WEBP' ||
+        data.readUInt32LE(4) + 8 !== data.length)) throw Error('Invalid WebP header')
+    const chunks = png ? ['IHDR','IDAT','sRGB','IEND'] : webp ? ['VP8X','ALPH','VP8 ','VP8L'] : ['fmt ','data']
     let i = png ? 8 : 12
     while (i < data.length) {
       const size = png ? data.readUInt32BE(i) : data.readUInt32LE(i + 4)
       const pos = png ? i + 4 : i
       const type = data.toString('ascii', pos, pos + 4)
-      if (!(png ? ['IHDR','IDAT','sRGB','IEND'] : ['fmt ','data']).includes(type))
+      if (!chunks.includes(type))
         throw Error('Unexpected image or audio metadata')
       i += png ? size + 12 : size + 8 + size % 2
     }
@@ -26,6 +30,8 @@ for (const path of new Set([...tracked, ...allowed])) {
     continue
   }
   const text = read(path)
+  if (path.endsWith('.svg') && /<(?:script|foreignObject|metadata|image)\b|\b(?:href|on\w+)\s*=|url\(/i.test(text))
+    throw Error('Unexpected active content or metadata in SVG')
   if (secrets.test(text)) throw Error('Possible private path or credential. Inspect locally.')
   for (const [url] of text.matchAll(/https?:\/\/[^\s"'<>()`]+/gi)) {
     if (!domains.has(new URL(url).hostname)) throw Error('Unexpected URL host. Inspect locally.')
