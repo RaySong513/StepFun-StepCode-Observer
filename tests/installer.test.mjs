@@ -90,7 +90,7 @@ test('preload compiles, includes all assets and excludes PNG text metadata', () 
   assert.match(code, /createStepCodeNekoIpc\(import_electron.ipcRenderer/)
   assert.match(code, /type="password"/)
   const assets = JSON.parse(code.match(/const __stepcodeNekoAssets = (.*);/)[1])
-  assert.equal(Object.keys(assets.sounds).length,7)
+  assert.equal(Object.keys(assets.sounds).length,15)
   assert.equal(Object.keys(assets.frames).length,5)
   for (const frame of Object.values(assets.frames)) {
     const png = Buffer.from(frame.split(',')[1],'base64')

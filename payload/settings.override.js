@@ -8,7 +8,7 @@
       const curAutoHide = Number.isFinite(Number(hud.prefs.bubbleAutoHideSec)) ? Number(hud.prefs.bubbleAutoHideSec) : 8;
       const curOpacity = Math.round((hud.prefs.opacity ?? 1) * 100);
       const curVol = Math.round((hud.prefs.volume ?? 0.78) * 100);
-      const curSet = hud.prefs.soundSet || 'boing';
+      const curSet = soundSet();
       const anchor = hud.prefs.anchor || { hAnchor: 'right', vAnchor: 'bottom' };
       const curCorner = `${anchor.vAnchor}-${anchor.hAnchor}`;
       const customDialogues = Array.isArray(hud.prefs.customDialogues) ? hud.prefs.customDialogues : [];
@@ -74,13 +74,19 @@
           ${customDialogues.length > 0 ? `<div class="gn-dialogue-list">${customDialogues.map((line, index) => `<div class="gn-dialogue-item"><span title="${esc(line)}">${esc(line)}</span><button type="button" class="gn-del-btn" data-gn-del-dialogue="${index}">×</button></div>`).join('')}</div>` : '<div style="font-size:10px;opacity:.6;margin-top:4px;">第二次点击 StepFun 或点击气泡时随机出现</div>'}
         </div>
         <div class="gn-set-row">
-          <div class="gn-set-label"><span>🔊 戳一下声音</span><button type="button" class="gn-chip ${hud.prefs.soundEnabled ? 'is-active' : ''}" data-gn-pet="toggle-sound">${hud.prefs.soundEnabled ? '已开启' : '已静音'}</button></div>
+          <div class="gn-set-label"><span>🔊 交互音效</span><button type="button" class="gn-chip ${hud.prefs.soundEnabled ? 'is-active' : ''}" data-gn-pet="toggle-sound">${hud.prefs.soundEnabled ? '已开启' : '已静音'}</button></div>
           <div class="gn-chip-row" style="margin-bottom:6px;">
-            ${[['boing', 'Q弹叮咚'], ['nya', '软萌喵呜'], ['duck', '小黄鸭']].map(([id, label]) => `<button type="button" class="gn-chip ${curSet === id ? 'is-active' : ''}" data-gn-soundset="${id}">${label}</button>`).join('')}
+            ${Object.entries(soundSets).map(([id, label]) => `<button type="button" class="gn-chip ${curSet === id ? 'is-active' : ''}" aria-pressed="${curSet === id}" data-gn-soundset="${id}">${label}</button>`).join('')}
           </div>
           <div class="gn-set-label"><span style="font-size:10.5px;opacity:.8;">音量</span><span class="gn-mono" data-gn-val="volume">${curVol}%</span></div>
           <input type="range" class="gn-range" min="0" max="100" step="5" value="${curVol}" data-gn-range="volume" />
-          <div class="gn-card-actions" style="margin-top:6px;"><button type="button" class="gn-btn" data-gn-pet="test-sound">▶ 试听</button></div>
+          <div class="gn-set-label"><span>逐项试听</span>
+            ${curSet === 'icepop' ? `<button type="button" class="gn-chip ${hud.prefs.sessionSounds ? 'is-active' : ''}" data-gn-pet="toggle-session-sounds">会话提示 · ${hud.prefs.sessionSounds ? '开' : '关'}</button>` : ''}
+          </div>
+          <div class="gn-chip-row">
+            ${Object.entries(soundLabels).filter(([id]) => soundKey(id) && (curSet === 'icepop' || id !== 'done')).map(([id,label]) =>
+              `<button type="button" class="gn-chip" data-gn-preview="${id}">▶ ${label}</button>`).join('')}
+          </div>
         </div>
         <div class="gn-set-row">
           <div class="gn-set-label"><span>📍 贴边停靠角落 (支持直接拖拽)</span></div>

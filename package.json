@@ -1,6 +1,6 @@
 {
   "name": "stepfun-observer",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Local StepCode Observer installer",
   "repository": "github:RaySong513/StepFun-StepCode-Observer",
   "type": "module",
@@ -35,7 +35,16 @@
     "assets/sounds/duck_press.wav",
     "assets/sounds/duck_release.wav",
     "assets/sounds/nya_press.wav",
-    "assets/sounds/nya_release.wav"
+    "assets/sounds/nya_release.wav",
+    "payload/sounds.js",
+    "assets/sounds/icepop_combo.wav",
+    "assets/sounds/icepop_done.wav",
+    "assets/sounds/icepop_press.wav",
+    "assets/sounds/icepop_release.wav",
+    "assets/sounds/icepop_retry.wav",
+    "assets/sounds/icepop_snap.wav",
+    "assets/sounds/icepop_thinking.wav",
+    "assets/sounds/icepop_wait.wav"
   ],
   "scripts": {
     "build": "tsc",

@@ -80,3 +80,16 @@ test('delayed billing updates the visible bubble using the pre-turn snapshot',as
   assert.match(displays[0],/¥0.0356/);
   assert.match(displays[0],/46 Token/);
 });
+
+test('session cues fire once on live changes, without replay or false success',()=>{
+  const {s,cue}=foldSession(null,{id:'one',entries:[start,assistant,end]});
+  assert.equal(cue,undefined);
+  const next=(entries,extra={})=>foldSession(s,{id:'one',entriesAfter:s.cursor,entries,...extra}).cue;
+  assert.equal(next([{...start,id:'new'}]),'thinking');
+  assert.equal(next([],{pendingApprovals:[{}]}),'wait');
+  assert.equal(next([],{pendingApprovals:[{}]}),undefined);
+  assert.equal(next([{...end,id:'failed',turnTiming:{...end.turnTiming,outcome:'failed'}}]),'retry');
+  assert.equal(next([{...start,id:'again'},{...end,id:'done'}]),'done');
+  assert.equal(next([{...start,id:'cancel'},{...end,id:'abort',turnTiming:{...end.turnTiming,outcome:'aborted'}}]),undefined);
+  assert.equal(next([]),undefined);
+});

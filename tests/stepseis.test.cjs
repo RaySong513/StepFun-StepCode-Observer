@@ -88,7 +88,7 @@ test('settings mask paste and clear input before IPC resolves, including on fail
   panel.querySelector = sel => nodes[sel];
   const hud = {prefs:{},panelMode:'settings',refreshSeq:0};
   const render = new Function('document','IDS','hud','ipcRenderer','updatePetWidget','refreshTelemetry',
-    payload('settings.override.js') + '\nrenderSettingsPanel();');
+    payload('sounds.js') + payload('settings.override.js') + '\nrenderSettingsPanel();');
   const event = {stopPropagation(){},preventDefault(){},clipboardData:{getData:()=> ' demo-key\n'}};
   for (const ok of [false,true]) {
     const ipc = {invoke(channel,value,target){
@@ -100,6 +100,9 @@ test('settings mask paste and clear input before IPC resolves, including on fail
     }};
     render({getElementById:()=>panel},{},hud,ipc,()=>{},async mode=>{assert.equal(mode,'saved'); hud.refreshSeq++; hud.state={stepseis:{}};});
     await Promise.resolve();
+    assert.equal((panel.innerHTML.match(/data-gn-soundset=/g)||[]).length,4);
+    assert.equal((panel.innerHTML.match(/data-gn-preview=/g)||[]).length,8);
+    assert.match(panel.innerHTML,/aria-pressed="true" data-gn-soundset="icepop"/);
     assert.equal(address.value,url);
     input.value='stale';
     address.input();
@@ -112,5 +115,37 @@ test('settings mask paste and clear input before IPC resolves, including on fail
     assert.equal(input.value,'');
     assert.ok(!status.textContent.includes('demo-key'));
     assert.equal(hud.refreshSeq,Number(ok));
+  }
+});
+
+test('Ice Pop defaults, original choices, preview while muted and zero volume',async()=>{
+  const played=[];
+  class AudioContext {
+    currentTime=0;
+    decodeAudioData=async bytes=>({duration:.15,id:new Uint8Array(bytes)[0]});
+    createGain(){return {gain:{},connect(){}}}
+    createBufferSource(){return {connect(){},start(){played.push(this.buffer.id)}}}
+  }
+  const hud={prefs:{soundEnabled:true},soundsB64:{}};
+  const {soundSet,soundKey,playCue,soundLabels}=new Function('window','document','hud','setTimeout',
+    payload('sounds.js')+';return {soundSet,soundKey,playCue,soundLabels}')({AudioContext},{},hud,()=>0);
+  assert.equal(soundSet(),'icepop');
+  const keys=Object.keys(soundLabels).map(soundKey);
+  assert.equal(new Set(keys).size,8);
+  keys.forEach((k,i)=>hud.soundsB64[k]=btoa(String.fromCharCode(i)));
+  for (const e of Object.keys(soundLabels)) await playCue(e);
+  assert.deepEqual(played,[0,1,2,3,4,5,6,7]);
+  hud.prefs.soundEnabled=false;
+  await playCue('press');
+  await playCue('done',true);
+  assert.equal(hud.prefs.soundEnabled,false);
+  hud.prefs.volume=0;
+  await playCue('wait',true);
+  assert.deepEqual(played.slice(8),[5]);
+  for(const set of ['boing','nya','duck']){
+    hud.prefs.soundSet=set;
+    assert.equal(soundKey('release'),set+'_release');
+    assert.equal(soundKey('combo'),'combo_chime');
+    assert.equal(soundKey('thinking'),undefined);
   }
 });

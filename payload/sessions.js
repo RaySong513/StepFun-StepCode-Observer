@@ -81,20 +81,25 @@
       s.title = snapshot.name || s.title || id;
       const bump = (map, key) => { if (typeof key === 'string' && key) map.set(key, (map.get(key) || 0) + 1); };
       const completed = [];
+      const wasWaiting = prev?.waiting;
+      let cue;
       for (const entry of snapshot.entries) {
         if (s.seen.has(entry.id)) continue; // timing updates may repeat assistant entries
         s.seen.add(entry.id);
         s.cursor = entry.id;
         const t = entry.turnTiming;
+        const fresh = incremental || (prev ? !prev.seen.has(entry.id) : t?.at >= observerStarted);
         if (t?.phase === 'start') {
+          if (fresh) cue = 'thinking';
           s.turn = { id: t.turnId, input: 0, output: 0, cache: 0, samples: 0 };
           const start = t.at ?? Date.parse(entry.timestamp);
           const before = balanceHistory.find(x => x.sampledAt <= start && start - x.sampledAt < 90000);
           if (before) s.turn.before = before;
         } else if (t?.phase === 'end' && s.turn && s.turn.id === t.turnId) {
+          if (fresh) cue = t.outcome === 'completed' ? 'done' : t.outcome === 'failed' ? 'retry' : undefined;
           if (t.outcome === 'completed' && s.turn.samples) {
             s.last = { ...s.turn, total: s.turn.input + s.turn.output + s.turn.cache };
-            if (incremental || (prev ? !prev.seen.has(entry.id) : t.at >= observerStarted)) completed.push(s.last);
+            if (fresh) completed.push(s.last);
           }
           s.turn = null;
         }
@@ -130,7 +135,8 @@
       }
       s.window = snapshot.contextWindow;
       s.waiting = ['pendingApprovals','pendingClarifications','pendingSelections','pendingTextInputs'].some(k => snapshot[k]?.length);
-      return { s, completed };
+      if (s.waiting && !wasWaiting && (prev || cue)) cue = 'wait';
+      return { s, completed, cue };
     }
 
     function loadSession(id) {
@@ -141,9 +147,11 @@
         const after = prev?.cursor ? '?after=' + encodeURIComponent(prev.cursor) : '';
         const snapshot = await sessionApi(base + after);
         if (snapshot.id !== id || !Array.isArray(snapshot.entries)) throw new Error('无会话记录');
-        const {s, completed} = foldSession(prev, snapshot);
+        const {s, completed, cue} = foldSession(prev, snapshot);
         sessionStats.set(id, s);
         if (activeSession() === id) {
+          if (cue && hud.prefs.sessionSounds && soundSet() === 'icepop' &&
+              (hud.session?.id === id || !prev)) playCue(cue);
           for (const turn of completed) {
             turnQueue.push({id, turn});
             void settleTurn(id, turn);

@@ -96,7 +96,7 @@
       headers: {
         Authorization: `Bearer ${apiKey}`,
         Accept: "application/json",
-        "User-Agent": "stepthesis-observer/0.4.0"
+        "User-Agent": "stepthesis-observer/0.4.1"
       },
       redirect: "error",
       signal: AbortSignal.timeout(15_000)

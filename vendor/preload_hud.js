@@ -79,10 +79,10 @@
         bubbleStyle: 'bars',
         opacity: 1,
         soundEnabled: true,
-        soundSet: 'boing',
+        soundSet: 'icepop',
         volume: 0.78,
         completionEasterEgg: true,
-        completionSound: false,
+        sessionSounds: true,
         anchor: { v: 2, hAnchor: 'right', hDist: 0, vAnchor: 'bottom', vDist: 0 },
         patCount: 0,
         customDialogues: [],
@@ -115,235 +115,7 @@
       curPose: 'idle'
     };
 
-    // ---- Web Audio Engine (Pre-decoded IPC buffers + IME guard + Idle Suspend) ----
-    const AUDIO_IDLE_MS = 60000;
-    const RELEASE_LEAD_MS = 28;
-    let audioCtx = null;
-    let audioSuspendTimer = null;
-    const decodedAudio = Object.create(null);
-    const decodingAudio = Object.create(null);
-    let lastPressPlayback = { startedAt: 0, duration: 0, key: '' };
-
-    function suspendAudioNow() {
-      if (audioSuspendTimer) {
-        clearTimeout(audioSuspendTimer);
-        audioSuspendTimer = null;
-      }
-      if (audioCtx && audioCtx.state === 'running') {
-        try { audioCtx.suspend(); } catch {}
-      }
-    }
-
-    function armAudioIdle() {
-      if (audioSuspendTimer) clearTimeout(audioSuspendTimer);
-      audioSuspendTimer = setTimeout(() => {
-        audioSuspendTimer = null;
-        suspendAudioNow();
-      }, AUDIO_IDLE_MS);
-    }
-
-    function getAudioCtx(createIfNeeded = true) {
-      if (!hud.prefs.soundEnabled) return null;
-      if (!audioCtx && createIfNeeded) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        try {
-          audioCtx = new AC({ latencyHint: 'interactive' });
-        } catch {
-          return null;
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        try { audioCtx.resume(); } catch {}
-      }
-      if (audioCtx) armAudioIdle();
-      return audioCtx;
-    }
-
-    function base64ToArrayBuffer(b64) {
-      const bin = atob(b64);
-      const len = bin.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = bin.charCodeAt(i);
-      }
-      return bytes.buffer;
-    }
-
-    function decodeSoundKey(key, b64) {
-      if (!key || !b64) return Promise.resolve(null);
-      if (decodedAudio[key]) return Promise.resolve(decodedAudio[key]);
-      if (decodingAudio[key]) return decodingAudio[key];
-      const ctx = getAudioCtx(true);
-      if (!ctx) return Promise.resolve(null);
-      try {
-        const rawBuf = base64ToArrayBuffer(b64);
-        decodingAudio[key] = new Promise((resolve) => {
-          try {
-            ctx.decodeAudioData(
-              rawBuf,
-              (buf) => {
-                decodedAudio[key] = buf;
-                delete decodingAudio[key];
-                resolve(buf);
-              },
-              () => {
-                delete decodingAudio[key];
-                resolve(null);
-              }
-            );
-          } catch {
-            delete decodingAudio[key];
-            resolve(null);
-          }
-        });
-        return decodingAudio[key];
-      } catch {
-        return Promise.resolve(null);
-      }
-    }
-
-    function warmActiveSounds() {
-      if (!hud.prefs.soundEnabled) return;
-      if (hud.composing) return;
-      const set = hud.prefs.soundSet || 'boing';
-        const activeSet = ['boing', 'nya', 'duck'].includes(set) ? set : 'boing';
-        if (hud.soundsB64[`${activeSet}_press`]) void decodeSoundKey(`${activeSet}_press`, hud.soundsB64[`${activeSet}_press`]);
-        if (hud.soundsB64[`${activeSet}_release`]) void decodeSoundKey(`${activeSet}_release`, hud.soundsB64[`${activeSet}_release`]);
-      if (hud.soundsB64.combo_chime) void decodeSoundKey('combo_chime', hud.soundsB64.combo_chime);
-    }
-
-    function playOscFallback(kind) {
-      const ctx = getAudioCtx(true);
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        const vol = Math.max(0, Math.min(1, Number(hud.prefs.volume) || 0.78)) * 0.22;
-        if (vol <= 0.001) return;
-        if (kind === 'alert') {
-          const notes = [880, 1108.73, 1318.51];
-          notes.forEach((freq, idx) => {
-            const t0 = now + idx * 0.095;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, t0);
-            gain.gain.setValueAtTime(0.001, t0);
-            gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + 0.15);
-          });
-          return;
-        }
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        if (kind === 'press') {
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(240, now + 0.055);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol, now + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.065);
-        } else {
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(860, now + 0.09);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.15);
-        }
-      } catch {}
-    }
-
-    function playDecodedBuffer(buf, delaySec = 0) {
-      const ctx = getAudioCtx(true);
-      if (!ctx || !buf) return false;
-      const vol = Math.max(0, Math.min(1, Number(hud.prefs.volume) ?? 0.78));
-      if (vol <= 0.001) return true;
-      try {
-        const gain = ctx.createGain();
-        gain.gain.value = vol;
-        gain.connect(ctx.destination);
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(gain);
-        src.start(delaySec > 0 ? ctx.currentTime + delaySec : 0);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    function playKeyedSound(key, b64, delaySec = 0, fallbackKind = 'release') {
-      if (!hud.prefs.soundEnabled) return;
-      const vol = Math.max(0, Math.min(1, Number(hud.prefs.volume) ?? 0.78));
-      if (vol <= 0.001) return;
-      if (decodedAudio[key]) {
-        playDecodedBuffer(decodedAudio[key], delaySec);
-        return;
-      }
-      if (b64) {
-        decodeSoundKey(key, b64).then((buf) => {
-          if (buf) playDecodedBuffer(buf, 0);
-          else playOscFallback(fallbackKind);
-        });
-        return;
-      }
-      playOscFallback(fallbackKind);
-    }
-
-    function playPressSound() {
-      if (!hud.prefs.soundEnabled) return;
-      const set = hud.prefs.soundSet || 'boing';
-      const key = `${set}_press`;
-      const b64 = hud.soundsB64[key];
-      const buf = decodedAudio[key];
-      if (buf) {
-        lastPressPlayback = { startedAt: performance.now(), duration: buf.duration, key };
-        playDecodedBuffer(buf, 0);
-      } else {
-        lastPressPlayback = { startedAt: performance.now(), duration: 0.06, key };
-        playKeyedSound(key, b64, 0, 'press');
-      }
-    }
-
-    function playPokeReleaseSound(isCombo = false) {
-      if (!hud.prefs.soundEnabled) return;
-      if (isCombo && hud.soundsB64.combo_chime) {
-        playKeyedSound('combo_chime', hud.soundsB64.combo_chime, 0.02, 'release');
-        return;
-      }
-      const set = hud.prefs.soundSet || 'boing';
-      const activeSet = ['boing', 'nya', 'duck'].includes(set) ? set : 'boing';
-      const key = `${activeSet}_release`;
-      const b64 = hud.soundsB64[key];
-      let delaySec = 0;
-      if (lastPressPlayback.startedAt > 0 && lastPressPlayback.duration > 0) {
-        const elapsed = (performance.now() - lastPressPlayback.startedAt) / 1000;
-        const remain = lastPressPlayback.duration - elapsed;
-        if (remain > 0.005) {
-          delaySec = Math.max(0, remain - RELEASE_LEAD_MS / 1000);
-        }
-      }
-      playKeyedSound(key, b64, delaySec, 'release');
-    }
-
-    function playCompletionSound() {
-      if (!hud.prefs.soundEnabled || !hud.prefs.completionSound) return;
-      if (hud.soundsB64.combo_chime) {
-        playKeyedSound('combo_chime', hud.soundsB64.combo_chime, 0, 'release');
-      }
-    }
+    /*@include sounds.js*/
 
     function savePrefsPatch(patch) {
       hud.prefs = { ...hud.prefs, ...patch };
@@ -500,7 +272,6 @@
       if (hud.wasThinking && !thinking) {
         if (hud.prefs.completionEasterEgg !== false) {
           triggerCelebrate(2400);
-          playCompletionSound();
         }
       }
       hud.wasThinking = thinking;
@@ -597,7 +368,7 @@
         }, 1170);
       }
 
-      playPokeReleaseSound(isCombo);
+      playCue(isCombo ? 'combo' : 'release');
 
       const nextPat = (hud.prefs.patCount || 0) + 1;
       hud.prefs.patCount = nextPat;
@@ -789,7 +560,7 @@
         };
         avatarBtn.classList.add('is-pressed');
         try { avatarBtn.setPointerCapture(e.pointerId); } catch {}
-        playPressSound();
+        playCue('press');
       });
 
       avatarBtn.addEventListener('pointermove', (e) => {
@@ -835,6 +606,7 @@
         if (cy < vh * 0.25) targetT = 36;
         else if (cy > vh * 0.75) targetT = vh - sz;
 
+        if (curDrag.moved && (targetL !== r.left || targetT !== r.top)) playCue('snap');
         const finalPos = setPetLeftTop(targetL, targetT) || { left: targetL, top: targetT };
         const newAnchor = computeAnchorFromRect(finalPos.left, finalPos.top, sz);
         savePrefsPatch({ anchor: newAnchor });
@@ -888,10 +660,9 @@
             if (next) warmActiveSounds();
             else suspendAudioNow();
             renderSettingsPanel();
-          } else if (act === 'test-sound') {
-            if (!hud.prefs.soundEnabled) savePrefsPatch({ soundEnabled: true });
-            warmActiveSounds();
-            playPokeReleaseSound(false);
+          } else if (act === 'toggle-session-sounds') {
+            savePrefsPatch({ sessionSounds: !hud.prefs.sessionSounds });
+            renderSettingsPanel();
           }
           return;
         }
@@ -954,13 +725,21 @@
           return;
         }
 
+        const preview = e.target.closest?.('[data-gn-preview]');
+        if (preview) {
+          e.stopPropagation();
+          playCue(preview.dataset.gnPreview, true);
+          return;
+        }
         const setEl = e.target && e.target.closest ? e.target.closest('[data-gn-soundset]') : null;
         if (setEl) {
           e.stopPropagation();
           const set = setEl.getAttribute('data-gn-soundset');
-          savePrefsPatch({ soundSet: set, soundEnabled: true });
+          if (!Object.hasOwn(soundSets, set)) return;
+          suspendAudioNow();
+          savePrefsPatch({ soundSet: set });
           warmActiveSounds();
-          playPokeReleaseSound(false);
+          playCue('release');
           renderSettingsPanel();
           return;
         }

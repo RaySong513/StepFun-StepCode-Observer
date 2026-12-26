@@ -19,4 +19,4 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run check:release
-      - run: npx --offline --yes --package=./stepfun-observer-0.4.0.tgz stepfun-observer --help
+      - run: npx --offline --yes --package=./stepfun-observer-0.4.1.tgz stepfun-observer --help

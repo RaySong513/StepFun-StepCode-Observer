@@ -11,9 +11,9 @@ const marker = '// ===== STEPCODE_ANTIGRAVITY_OBSERVER_BEGIN ====='
 export function preload() {
   const frames = Object.fromEntries(['idle','eat','grin','xd','wait'].map(name =>
     [name, 'data:image/png;base64,' + asset(`stepfun/${name}.png`).toString('base64')]))
-  const names = ['boing','nya','duck'].flatMap(n => [n + '_press', n + '_release'])
-  const sounds = Object.fromEntries([...names, 'combo_chime'].map(name =>
-    [name, asset(`assets/sounds/${name}.wav`).toString('base64')]))
+  const files: string[] = JSON.parse(source('package.json')).files
+  const sounds = Object.fromEntries(files.filter(file => file.endsWith('.wav')).map(file =>
+    [file.split('/').pop()!.slice(0, -4), asset(file).toString('base64')]))
   const compat = source('payload/compat.inject.cjs')
     .replace('/*__STEPCODE_NEKO_ASSETS__*/', JSON.stringify({ frames, sounds }))
   const hud = source('vendor/preload_hud.js').replace(/\/\*@include ([a-z.]+)\*\//g,
