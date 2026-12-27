@@ -28,7 +28,7 @@ npx --yes stepfun-observer@latest install
 - 只读检查可将末尾 `install` 换为 `doctor`。
 - 自定义安装目录可追加 `--app "应用目录"`。
 
-如需固定版本，可将 `@latest` 换成 `@0.4.2`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.2) 下载安装包。
+如需固定版本，可将 `@latest` 换成 `@0.4.3`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.3) 下载安装包。
 
 > [!NOTE]
 > 本项目为非官方本地补丁，安装时会自动备份原版文件，修改本地 `app.asar`（macOS 还会更新 `Info.plist` 并重签）。

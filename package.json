@@ -1,6 +1,6 @@
 {
   "name": "stepfun-observer",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Local StepCode Observer installer",
   "repository": "github:RaySong513/StepFun-StepCode-Observer",
   "type": "module",
