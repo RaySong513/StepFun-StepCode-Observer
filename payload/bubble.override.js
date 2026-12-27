@@ -10,7 +10,6 @@
       root.classList.toggle('is-bubble-open', hud.bubbleStage > 0);
       const hit = root.querySelector('.gn-thought-hit');
       if (hud.bubbleStage === 0) {
-        clearBubbleFadeTimer();
         if (hit) hit.classList.remove('is-fading');
         return;
       }
@@ -75,7 +74,6 @@
       };
 
       const nextHtml = buildInner();
-      clearBubbleFadeTimer();
       hit.classList.remove('is-fading');
       if (hit.__gnHtml !== nextHtml) {
         hit.__gnHtml = nextHtml;

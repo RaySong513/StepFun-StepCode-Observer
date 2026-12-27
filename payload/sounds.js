@@ -1,13 +1,6 @@
-    const soundSets = { icepop: '冰蓝泡泡', boing: 'Q弹叮咚', nya: '软萌喵呜', duck: '小黄鸭' };
     const soundLabels = { press: '按下', release: '松开', snap: '贴边', thinking: '思考',
       wait: '等待', done: '完成', retry: '失败', combo: '三连点' };
-    const soundSet = () => Object.hasOwn(soundSets, hud.prefs.soundSet) ? hud.prefs.soundSet : 'icepop';
-    function soundKey(event) {
-      if (!Object.hasOwn(soundLabels, event)) return;
-      const set = soundSet();
-      if (set === 'icepop' || event === 'press' || event === 'release') return set + '_' + event;
-      if (event === 'combo' || event === 'done') return 'combo_chime';
-    }
+    const soundKey = event => Object.hasOwn(soundLabels, event) ? 'icepop_' + event : undefined;
 
     let audioCtx, idleTimer, generation = 0, releaseAfter = 0;
     const buffers = new Map();
@@ -64,7 +57,7 @@
         const ctx = audioContext();
         if (!ctx) return;
         const buffer = await decodeCue(ctx, key);
-        if (!buffer || ticket !== generation || key !== soundKey(event)) return;
+        if (!buffer || ticket !== generation) return;
         const gain = ctx.createGain();
         gain.gain.value = volume;
         gain.connect(ctx.destination);

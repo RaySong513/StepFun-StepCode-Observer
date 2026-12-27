@@ -71,7 +71,6 @@
     // ---- HUD State ----
     const hud = {
       prefs: {
-        prefsVersion: 2,
         enabled: true,
         size: 112,
         bubbleScale: 1,
@@ -79,7 +78,6 @@
         bubbleStyle: 'bars',
         opacity: 1,
         soundEnabled: true,
-        soundSet: 'icepop',
         volume: 0.78,
         completionEasterEgg: true,
         sessionSounds: true,
@@ -109,7 +107,6 @@
       wasThinking: false,
       turnBubbleTimer: null,
       pokeBubbleTimer: null,
-      bubbleFadeTimer: null,
       bubbleHovered: false,
       turnSummary: null,
       curPose: 'idle'
@@ -222,13 +219,6 @@
       if (hud.pokeBubbleTimer) {
         clearTimeout(hud.pokeBubbleTimer);
         hud.pokeBubbleTimer = null;
-      }
-    }
-
-    function clearBubbleFadeTimer() {
-      if (hud.bubbleFadeTimer) {
-        clearTimeout(hud.bubbleFadeTimer);
-        hud.bubbleFadeTimer = null;
       }
     }
 
@@ -731,18 +721,6 @@
           playCue(preview.dataset.gnPreview, true);
           return;
         }
-        const setEl = e.target && e.target.closest ? e.target.closest('[data-gn-soundset]') : null;
-        if (setEl) {
-          e.stopPropagation();
-          const set = setEl.getAttribute('data-gn-soundset');
-          if (!Object.hasOwn(soundSets, set)) return;
-          suspendAudioNow();
-          savePrefsPatch({ soundSet: set });
-          warmActiveSounds();
-          playCue('release');
-          renderSettingsPanel();
-          return;
-        }
 
         const cornerEl = e.target && e.target.closest ? e.target.closest('[data-gn-corner]') : null;
         if (cornerEl) {
@@ -925,7 +903,7 @@
           childList: true,
           subtree: true,
           attributes: true,
-          attributeFilter: ['data-cascade-id', 'hidden', 'aria-hidden']
+          attributeFilter: ['hidden', 'aria-hidden']
         });
 
         let resizeTimer = null;

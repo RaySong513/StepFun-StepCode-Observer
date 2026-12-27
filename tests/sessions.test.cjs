@@ -62,10 +62,10 @@ test('delayed billing updates the visible bubble using the pre-turn snapshot',as
   const displays=[];
   const hit={classList:{remove(){}}};
   const root={classList:{toggle(){}},querySelector:()=>hit};
-  const run=new Function('hud','document','IDS','fmtTok','esc','clearBubbleFadeTimer','setTimeout','refreshTelemetry','showTurnCompletionBubble',code+
+  const run=new Function('hud','document','IDS','fmtTok','esc','setTimeout','refreshTelemetry','showTurnCompletionBubble',code+
     fs.readFileSync(__dirname+'/../payload/bubble.override.js','utf8')+
     ';return {foldSession,rememberBalance,sessionStats,settleTurn,renderThoughtBubbleContent}')(
-      hud,{getElementById:()=>root},{},String,String,()=>{},fn=>fn(),async mode=>{
+      hud,{getElementById:()=>root},{},String,String,fn=>fn(),async mode=>{
         assert.equal(mode,'manual');
         return {stepseis:replies.shift()};
       },()=>{run.renderThoughtBubbleContent();displays.push(hit.innerHTML)});

@@ -8,7 +8,7 @@ const usage = `StepFun Observer ${version}
 stepfun-observer <doctor|install|update|uninstall> [--app <StepCode 应用目录>]`
 if (process.platform === 'win32' || process.platform === 'linux') {
   const platform = process.platform === 'win32' ? 'Windows' : 'Linux'
-  console.warn(`${platform} Beta · 尚未验证真实客户端，请保留原版安装程序`)
+  console.warn(`${platform} 为 Beta 支持，欢迎在 Issues 反馈`)
 }
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true,

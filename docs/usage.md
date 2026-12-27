@@ -16,9 +16,9 @@
 
 ## 交互音效
 
-默认使用「冰蓝泡泡」。按下、松开、贴边、三连点都有独立反馈。会话提示覆盖开始思考、等待确认、完成和失败，可单独关闭。已手动选择的旧音效和静音设置会保留。
+内置原创「冰蓝泡泡」音效，覆盖按下、松开、贴边、三连点 4 种互动反馈，以及开始思考、等待确认、完成、失败 4 种会话提示。
 
-在「挂件设置」切换音效包，点 ▶ 试听对应声音。试听沿用当前音量，不会取消静音。音量为零时请先调高。旧音效包提供按下、松开和三连点，三连点共用原版提示音。
+在「挂件设置」中可调节音量、静音、单独开关「会话提示」，或点击 ▶ 逐项试听（试听沿用当前音量，不会改变静音状态）。
 
 ## 配置余额
 
@@ -40,7 +40,7 @@
 }
 ```
 
-**本机存储**：配置以明文保存在 `~/.config/stepseis-observer/config.json`（macOS / Linux 权限 `0600`），卸载时保留。配置文件不存在时，也可通过同时设置环境变量 `STEPSEIS_API_URL` 与 `STEPSEIS_API_KEY` 提供。
+**本机存储**：配置保存在 `~/.config/stepseis-observer/config.json`（macOS / Linux 权限 `0600`），卸载时保留。配置文件不存在时，也可通过同时设置环境变量 `STEPSEIS_API_URL` 与 `STEPSEIS_API_KEY` 提供。
 
 ## 费用怎么算
 
@@ -58,7 +58,7 @@
 ## 恢复与排查
 
 - **自定义安装目录**：在命令末尾加 `--app "应用目录"`（macOS 指向 `StepCode.app`，Windows/Linux 指向包含 `resources` 的目录）。
-- **升级与覆盖**：macOS 支持直接从 v0.3.2 运行 `update` 升级；若 StepCode 自身更新覆盖了补丁，重新安装对应适配版本即可。
+- **升级与覆盖**：macOS 支持直接运行 `update` 从旧版升级；若 StepCode 自身更新覆盖了补丁，重新安装对应适配版本即可。
 - **备份与回滚**：原版备份保存在 `app.asar` 同级的 `.stepcode-antigravity-observer-backup`，安装或卸载异常时会自动回滚。如遇意外中断，可保留该备份目录或直接重装原版 StepCode 恢复。
 - **反馈问题**：欢迎在 Issues 中附上系统、版本号与报错信息（注意隐去密钥等个人信息）。
 
@@ -73,5 +73,5 @@ npm run check:release
 使用生成的本地包运行（将 `--help` 替换为 `doctor` / `install` / `update` / `uninstall`）：
 
 ```bash
-npx --offline --yes --package=./stepfun-observer-0.4.3.tgz stepfun-observer --help
+npx --offline --yes --package=./stepfun-observer-0.4.4.tgz stepfun-observer --help
 ```

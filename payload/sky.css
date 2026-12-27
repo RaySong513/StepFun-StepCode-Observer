@@ -460,14 +460,6 @@
   background: color-mix(in srgb, var(--foreground, #fff) 5%, transparent);
   border: 1px solid color-mix(in srgb, var(--border, rgba(255,255,255,0.1)) 85%, transparent);
 }
-.gn-sub-breakdown {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 7px;
-  margin-top: 4px;
-  font-size: 10px;
-  color: var(--muted-foreground, #94a3b8);
-}
 .gn-card-actions {
   display: flex;
   gap: 6px;

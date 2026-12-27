@@ -19,27 +19,26 @@
 
 ## 安装
 
-适用于 **StepCode 1.1.1**，需 **Node.js 22.14+**（无需 Git 或 Python）。保存工作并完全退出 StepCode 后运行以下命令。
+适用于 **StepCode 1.1.1**，需 **Node.js 22.14+**（无需 Git 或 Python）。退出 StepCode 后运行：
 
 ```bash
 npx --yes stepfun-observer@latest install
 ```
 
-- 只读检查可将末尾 `install` 换为 `doctor`。
-- 自定义安装目录可追加 `--app "应用目录"`。
-
-如需固定版本，可将 `@latest` 换成 `@0.4.3`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.3) 下载安装包。
+- 仅检查环境：将末尾 `install` 换为 `doctor`
+- 自定义安装目录：追加 `--app "应用目录"`
+- 固定版本或离线包：将 `@latest` 换为 `@0.4.4`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.4) 下载
 
 > [!NOTE]
-> 本项目为非官方本地补丁，安装时会自动备份原版文件，修改本地 `app.asar`（macOS 还会更新 `Info.plist` 并重签）。
+> 非官方本地补丁，安装时会自动备份原版文件，仅修改本地 `app.asar`（macOS 同步重签）。
 
 ### 平台支持
 
 | 平台 | 说明 |
 | --- | --- |
-| **macOS** | 已验证从 v0.3.2 升级至 v0.4.1，签名异常时停止安装 |
-| **Windows (Beta)** | 需可写的 StepCode 安装目录和未启用内嵌 ASAR 校验的兼容构建 |
-| **Linux (Beta)** | 需可写解包目录与 `pgrep`，欢迎反馈实测结果 |
+| **macOS** | 已实测支持 |
+| **Windows (Beta)** | 需可写安装目录，欢迎反馈实测结果 |
+| **Linux (Beta)** | 暂不支持 AppImage / Snap 等只读包，欢迎反馈实测结果 |
 
 ## 看会话
 
@@ -51,28 +50,26 @@ npx --yes stepfun-observer@latest install
 
 ## 冰蓝泡泡
 
-右键角色 → 挂件设置 → 交互音效。默认使用「冰蓝泡泡」，可逐项试听 8 个声音，也可切回原来的三套音效。关闭「会话提示」可只保留点击和拖动音效。
+内置 8 个原创交互与会话提示音效（按下、松开、贴边、三连点，以及思考、等待、完成、失败）。右键角色打开「挂件设置」即可逐项试听，或单独关闭会话提示。
 
 ## 查费用
 
-在「挂件设置」填入 HTTPS 余额接口与密钥，即可查看余额并在每轮结束后估算消耗。密钥以明文保存在本机，不会上传对话内容或文件路径，详见[余额配置说明](docs/usage.md#配置余额)。
+在「挂件设置」填入 HTTPS 余额接口与密钥，即可查看余额并在每轮结束后估算消耗。配置仅保存在本机，不会上传对话内容或文件路径，详见[余额配置说明](docs/usage.md#配置余额)。
 
 ## 更新与卸载
 
-完全退出 StepCode 后，按需选择一条命令。
+退出 StepCode 后按需运行：
 
 ```bash
 # 更新到最新版（保留本机设置）
 npx --yes stepfun-observer@latest update
-```
 
-```bash
 # 卸载并恢复原版
 npx --yes stepfun-observer@latest uninstall
 ```
 
-写入或验证失败时会尝试自动回滚。[恢复与排查](docs/usage.md#恢复与排查) · [反馈问题](https://github.com/RaySong513/StepFun-StepCode-Observer/issues)
+异常时自动回滚。[恢复与排查](docs/usage.md#恢复与排查) · [反馈问题](https://github.com/RaySong513/StepFun-StepCode-Observer/issues)
 
 ---
 
-冰蓝泡泡为原创音效。挂件与旧版音效改编自 [antigravity-observer](https://github.com/yunjuanyunshu114-byte/antigravity-observer) · [MIT 协议](vendor/LICENSE)
+冰蓝泡泡为原创音效；挂件框架改编自 [antigravity-observer](https://github.com/yunjuanyunshu114-byte/antigravity-observer) · [MIT 协议](vendor/LICENSE)

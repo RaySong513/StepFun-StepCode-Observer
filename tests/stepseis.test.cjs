@@ -100,9 +100,8 @@ test('settings mask paste and clear input before IPC resolves, including on fail
     }};
     render({getElementById:()=>panel},{},hud,ipc,()=>{},async mode=>{assert.equal(mode,'saved'); hud.refreshSeq++; hud.state={stepseis:{}};});
     await Promise.resolve();
-    assert.equal((panel.innerHTML.match(/data-gn-soundset=/g)||[]).length,4);
+    assert.equal((panel.innerHTML.match(/data-gn-soundset=/g)||[]).length,0);
     assert.equal((panel.innerHTML.match(/data-gn-preview=/g)||[]).length,8);
-    assert.match(panel.innerHTML,/aria-pressed="true" data-gn-soundset="icepop"/);
     assert.equal(address.value,url);
     input.value='stale';
     address.input();
@@ -127,9 +126,8 @@ test('Ice Pop defaults, original choices, preview while muted and zero volume',a
     createBufferSource(){return {connect(){},start(){played.push(this.buffer.id)}}}
   }
   const hud={prefs:{soundEnabled:true},soundsB64:{}};
-  const {soundSet,soundKey,playCue,soundLabels}=new Function('window','document','hud','setTimeout',
-    payload('sounds.js')+';return {soundSet,soundKey,playCue,soundLabels}')({AudioContext},{},hud,()=>0);
-  assert.equal(soundSet(),'icepop');
+  const {soundKey,playCue,soundLabels}=new Function('window','document','hud','setTimeout',
+    payload('sounds.js')+';return {soundKey,playCue,soundLabels}')({AudioContext},{},hud,()=>0);
   const keys=Object.keys(soundLabels).map(soundKey);
   assert.equal(new Set(keys).size,8);
   keys.forEach((k,i)=>hud.soundsB64[k]=btoa(String.fromCharCode(i)));
@@ -142,10 +140,8 @@ test('Ice Pop defaults, original choices, preview while muted and zero volume',a
   hud.prefs.volume=0;
   await playCue('wait',true);
   assert.deepEqual(played.slice(8),[5]);
-  for(const set of ['boing','nya','duck']){
-    hud.prefs.soundSet=set;
-    assert.equal(soundKey('release'),set+'_release');
-    assert.equal(soundKey('combo'),'combo_chime');
-    assert.equal(soundKey('thinking'),undefined);
-  }
+  hud.prefs.soundSet='boing';
+  assert.equal(soundKey('release'),'icepop_release');
+  assert.equal(soundKey('combo'),'icepop_combo');
+  assert.equal(soundKey('unknown'),undefined);
 });

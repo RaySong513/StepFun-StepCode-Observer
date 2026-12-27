@@ -150,8 +150,7 @@
         const {s, completed, cue} = foldSession(prev, snapshot);
         sessionStats.set(id, s);
         if (activeSession() === id) {
-          if (cue && hud.prefs.sessionSounds && soundSet() === 'icepop' &&
-              (hud.session?.id === id || !prev)) playCue(cue);
+          if (cue && hud.prefs.sessionSounds && (hud.session?.id === id || !prev)) playCue(cue);
           for (const turn of completed) {
             turnQueue.push({id, turn});
             void settleTurn(id, turn);
