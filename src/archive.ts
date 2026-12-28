@@ -7,6 +7,8 @@ const asset = (file: string) => readFileSync(new URL('../' + file, import.meta.u
 const source = (file: string) => asset(file).toString().replaceAll('\r\n', '\n')
 export const version: string = JSON.parse(source('package.json')).version
 const marker = '// ===== STEPCODE_ANTIGRAVITY_OBSERVER_BEGIN ====='
+const legacyMarker = '// ===== STEPSEIS_OBSERVER_BEGIN ====='
+const semver = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
 
 export function preload() {
   const frames = Object.fromEntries(['idle','eat','grin','xd','wait'].map(name =>
@@ -27,12 +29,16 @@ type Entry = { offset: string, size: number, integrity?: {
 
 // Keep all existing offsets intact. Append replacements to the original archive body.
 function parse(data: Buffer) {
+  if (data.length < 16) throw Error('ASAR 头损坏')
   const start = data.readUInt32LE(4) + 8
   const end = data.readUInt32LE(12) + 16
   if (data.readUInt32LE() !== 4 || data.readUInt32LE(8) !== start - 12 ||
       start > data.length || end > start) throw Error('ASAR 头损坏')
   const json = data.subarray(16, end)
   const header = JSON.parse(json.toString())
+  const pkgEntry = header.files?.['package.json']
+  const dist = header.files?.dist?.files
+  if (!pkgEntry || !dist?.['main.js'] || !dist?.['preload.cjs']) throw Error('不支持的 StepCode 应用包')
   const read = (entry: Entry) => {
     const pos = start + Number(entry.offset)
     if (!Number.isSafeInteger(pos) || pos < start || !Number.isSafeInteger(entry.size) ||
@@ -41,21 +47,35 @@ function parse(data: Buffer) {
     if (entry.integrity && entry.integrity.hash !== hash(bytes)) throw Error('ASAR 文件校验失败')
     return bytes
   }
-  if (JSON.parse(read(header.files['package.json']).toString()).version !== '1.1.1')
-    throw Error('仅支持 StepCode 1.1.1')
-  const dist = header.files.dist.files
-  return { header, start, digest: hash(json), dist, main: read(dist['main.js']), preload: read(dist['preload.cjs']) }
+  const pkg = JSON.parse(read(pkgEntry).toString())
+  if (pkg.name !== 'stepcode-desktop' || typeof pkg.version !== 'string' || !semver.test(pkg.version))
+    throw Error('不支持的 StepCode 应用包')
+  return { header, start, digest: hash(json), version: pkg.version as string, dist, main: read(dist['main.js']), preload: read(dist['preload.cjs']) }
+}
+
+export function inspect(data: Buffer) {
+  const app = parse(data)
+  const patched = [marker, legacyMarker].some(m => app.main.includes(m) || app.preload.includes(m))
+  return { version: app.version, digest: app.digest, patched }
 }
 
 export const digest = (data: Buffer) => parse(data).digest
+
 export function patch(data: Buffer) {
   const app = parse(data)
-  if (hash(app.main) !== '9f1f008066282c48a6634adbfefa25466f6f79e370148f64feb8ae815440ee69' ||
-      hash(app.preload) !== 'd7d34bc9aa19c656825aa9ae0d4421b519e0bdc2d9b35d3e3b6e51fd15437ea5')
-    throw Error('脚本哈希不匹配，请检查构建版本或旧补丁')
+  const mainText = app.main.toString()
+  const preloadText = app.preload.toString()
+  if ([marker, legacyMarker].some(m => mainText.includes(m) || preloadText.includes(m)))
+    throw Error('检测到已安装的补丁标记，请先恢复原版或使用 update')
   const anchor = 'function installDesktopIpc(options) {'
-  const main = app.main.toString().replace(anchor, () => anchor + '\n' + source('payload/main.inject.js') + '\n')
-  const renderer = app.preload.toString().trimEnd() + '\n\n' + preload() + '\n'
+  const anchorAt = mainText.indexOf(anchor)
+  if (anchorAt < 0 || mainText.lastIndexOf(anchor) !== anchorAt ||
+      !/\bfunction\s+trustedWindow\s*\(\s*event\s*,\s*options\s*\)/.test(mainText) ||
+      !/\bimport\s*\{[^}]*\bipcMain\b[^}]*\}\s*from\s*["']electron["']/.test(mainText) ||
+      !/\b(?:var|const|let)\s+import_electron\s*=\s*require\(\s*["']electron["']\s*\)/.test(preloadText))
+    throw Error('当前 StepCode 版本结构不兼容，请更新 stepfun-observer')
+  const main = mainText.replace(anchor, () => anchor + '\n' + source('payload/main.inject.js') + '\n')
+  const renderer = preloadText.trimEnd() + '\n\n' + preload() + '\n'
   const parts = [data.subarray(app.start)]
   for (const [file, code, type] of [['main.js', main, 'module'], ['preload.cjs', renderer, 'commonjs']]) {
     if (!code.includes(marker) || code.includes('/*@include')) throw Error('挂件组装失败')

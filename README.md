@@ -19,7 +19,7 @@
 
 ## 安装
 
-适用于 **StepCode 1.1.1**，需 **Node.js 22.14+**（无需 Git 或 Python）。退出 StepCode 后运行：
+适用于 **StepCode 1.1.1+**（已实测 1.1.1 / 1.1.2），需 **Node.js 22.14+**（无需 Git 或 Python）。退出 StepCode 后运行：
 
 ```bash
 npx --yes stepfun-observer@latest install
@@ -27,7 +27,7 @@ npx --yes stepfun-observer@latest install
 
 - 仅检查环境：将末尾 `install` 换为 `doctor`
 - 自定义安装目录：追加 `--app "应用目录"`
-- 固定版本或离线包：将 `@latest` 换为 `@0.4.4`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.4) 下载
+- 固定版本或离线包：将 `@latest` 换为 `@0.4.5`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.5) 下载
 
 > [!NOTE]
 > 非官方本地补丁，安装时会自动备份原版文件，仅修改本地 `app.asar`（macOS 同步重签）。
@@ -69,6 +69,8 @@ npx --yes stepfun-observer@latest uninstall
 ```
 
 异常时自动回滚。[恢复与排查](docs/usage.md#恢复与排查) · [反馈问题](https://github.com/RaySong513/StepFun-StepCode-Observer/issues)
+
+> 升级 StepCode 本体前（macOS），先运行 `uninstall` 恢复原版签名，完成官方更新后再运行 `update` 重新装回挂件。
 
 ---
 

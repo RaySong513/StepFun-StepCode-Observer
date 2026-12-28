@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, realpathSync, lstatSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { digest } from './archive.js'
+import { digest, inspect } from './archive.js'
 
 export function locate(path?: string, os = process.platform) {
   const home = homedir()
@@ -57,8 +57,9 @@ export function verify(app: App) {
   const { root, info, asar, exe } = app
   if (app.mac) {
     const plist = join(root, info)
-    if (run(buddy, '-c', 'Print :CFBundleShortVersionString', plist).toString().trim() !== '1.1.1' ||
-        run(buddy, '-c', 'Print ' + key, plist).toString().trim() !== digest(readFileSync(join(root, asar))))
+    const asarInfo = inspect(readFileSync(join(root, asar)))
+    if (run(buddy, '-c', 'Print :CFBundleShortVersionString', plist).toString().trim() !== asarInfo.version ||
+        run(buddy, '-c', 'Print ' + key, plist).toString().trim() !== asarInfo.digest)
       throw Error('macOS 版本或 ASAR 完整性检查失败')
     try { run('/usr/bin/codesign', '--verify', '--deep', '--strict', root) }
     catch { throw Error('应用签名无效，请先恢复受信任的原版 StepCode') }

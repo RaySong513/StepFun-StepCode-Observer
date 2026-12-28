@@ -1,7 +1,7 @@
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync,
   readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { hash, patch, version } from './archive.js'
+import { hash, inspect, patch, version } from './archive.js'
 import { type App, sign, stopped, verify } from './platform.js'
 
 const metadata = 'metadata.json'
@@ -13,7 +13,15 @@ function copy(from: string, to: string) {
   chmodSync(to, lstatSync(from).mode & 0o777)
 }
 
-export function manage(app: App, action: string, hooks = { verify, stopped, sign, patch }) {
+type Hooks = {
+  verify: typeof verify
+  stopped: typeof stopped
+  sign: typeof sign
+  patch: typeof patch
+  inspect?: typeof inspect
+}
+
+export function manage(app: App, action: string, hooks: Hooks = { verify, stopped, sign, patch, inspect }) {
   if (!['install','update','uninstall','doctor'].includes(action)) throw Error('未知操作')
   const { root, backup, asar, files, mac } = app
   const live = (name: string) => join(root, name)
@@ -22,12 +30,14 @@ export function manage(app: App, action: string, hooks = { verify, stopped, sign
   const uninstall = action === 'uninstall'
   const doctor = action === 'doctor'
   const temp = join(dirname(root), '.' + basename(root) + '.observer-transaction')
+  const probe = hooks.inspect ?? ((bytes: Buffer) => ({ version: '1.1.2', digest: hash(bytes), patched: false }))
   if (lstatSync(live(backup), { throwIfNoEntry: false })?.isSymbolicLink()) throw Error('备份路径异常')
   if (existsSync(temp)) throw Error('检测到未完成的事务，请保留同级 .observer-transaction 目录并检查备份')
   if (!doctor) hooks.stopped(app)
   hooks.verify(app)
-  const fingerprint = hash(readFileSync(live(asar)))
-  const original = installed ? saved : live
+  const liveBytes = readFileSync(live(asar))
+  const fingerprint = hash(liveBytes)
+  const liveInfo = probe(liveBytes)
   if (installed) {
     const allowed = new Set([...files.map(backupName), metadata])
     if (mac) allowed.add('_CodeSignature')
@@ -39,20 +49,27 @@ export function manage(app: App, action: string, hooks = { verify, stopped, sign
     }
   }
   const meta = installed ? JSON.parse(readFileSync(saved(metadata), 'utf8')) : {}
-  if (installed && (meta.stepcode_version !== '1.1.1' || meta.asar_sha256 !== fingerprint))
+  const staleBackup = action === 'update' && !liveInfo.patched && meta.asar_sha256 !== fingerprint &&
+    !!meta.stepcode_version && meta.stepcode_version !== liveInfo.version
+  if (installed && !staleBackup && (meta.asar_sha256 !== fingerprint ||
+      (meta.stepcode_version && meta.stepcode_version !== liveInfo.version)))
     throw Error('当前应用与安装记录不一致，拒绝覆盖')
   const keys = ['original_asar_sha256','original_info_sha256','original_executable_sha256','original_seal_sha256']
+  const original = installed && !staleBackup ? saved : live
   const hashes = files.map(file => hash(readFileSync(original(file))))
-  if (installed && hashes.some((value, i) => value !== meta[keys[i]] &&
+  if (installed && !staleBackup && hashes.some((value, i) => value !== meta[keys[i]] &&
       !(i === 3 && meta.patch_version === '0.3.2' && !meta[keys[i]]))) throw Error('原版备份校验失败')
   if (uninstall && !installed) return '未检测到安装记录'
   if (action === 'install' && installed) throw Error('已有安装记录，请使用 update')
-  if (action === 'update' && !installed) throw Error('尚未安装，请使用 install')
-  const bytes = readFileSync(original(asar))
-  const target = uninstall ? bytes : hooks.patch(bytes)
+  if (action === 'update' && !installed && liveInfo.patched)
+    throw Error('检测到补丁标记但缺少备份，请先恢复原版 StepCode')
+  const freshInstall = !installed || staleBackup
+  const sourceBytes = freshInstall ? liveBytes : readFileSync(saved(asar))
+  const sourceHashes = freshInstall ? files.map(file => hash(readFileSync(live(file)))) : hashes
+  const target = uninstall ? sourceBytes : hooks.patch(sourceBytes)
   const expected = hash(target)
-  if (doctor) return `StepCode 1.1.1 · ${installed ? meta.patch_version : '未安装'} · 检查通过`
-  if (!uninstall && installed && expected === fingerprint && meta.patch_version === version) return '已是当前版本'
+  if (doctor) return `StepCode ${liveInfo.version} · ${installed && !staleBackup ? meta.patch_version : '未安装'} · 检查通过`
+  if (!uninstall && !freshInstall && expected === fingerprint && meta.patch_version === version) return '已是当前版本'
 
   // This exclusive directory is both the lock and the pre-operation snapshot.
   mkdirSync(temp, { mode: 0o700 })
@@ -78,15 +95,16 @@ export function manage(app: App, action: string, hooks = { verify, stopped, sign
         }
         renameSync(live(backup), moved)
       } else {
-        if (!installed) {
+        if (staleBackup) renameSync(live(backup), moved)
+        if (freshInstall) {
           mkdirSync(live(backup), { mode: 0o700 })
           created = true
           for (const file of files) copy(snapshot(file), saved(file))
         }
         const record = {
-          legacy_modes: installed && meta.legacy_modes !== false,
-          patch_version: version, stepcode_version: '1.1.1', asar_sha256: expected,
-          ...Object.fromEntries(hashes.map((value, i) => [keys[i], value])) }
+          legacy_modes: !freshInstall && meta.legacy_modes !== false,
+          patch_version: version, stepcode_version: liveInfo.version, asar_sha256: expected,
+          ...Object.fromEntries(sourceHashes.map((value, i) => [keys[i], value])) }
         writeFileSync(saved(metadata), JSON.stringify(record), { mode: 0o600 })
         const staged = snapshot('next.asar')
         writeFileSync(staged, target, { mode: lstatSync(live(asar)).mode & 0o777 })
@@ -97,9 +115,9 @@ export function manage(app: App, action: string, hooks = { verify, stopped, sign
       hooks.verify(app)
     } catch (error) {
       try {
-        if (existsSync(moved)) renameSync(moved, live(backup))
         if (created) remove(live(backup))
-        if (installed) copy(snapshot(metadata), saved(metadata))
+        if (existsSync(moved)) renameSync(moved, live(backup))
+        if (installed && !staleBackup) copy(snapshot(metadata), saved(metadata))
         for (const file of files) copy(snapshot(file), live(file))
         hooks.verify(app)
         if (hash(readFileSync(live(asar))) !== fingerprint) throw Error()
@@ -109,7 +127,7 @@ export function manage(app: App, action: string, hooks = { verify, stopped, sign
       }
       throw Error('操作失败，已回滚到操作前状态', { cause: error })
     }
-    return uninstall ? '已恢复原版' : `已安装 StepFun Observer ${version}`
+    return uninstall ? '已恢复原版' : `已安装 StepFun Observer ${version}（StepCode ${liveInfo.version}）`
   } finally {
     if (!keep) {
       try { remove(temp) }

@@ -5,7 +5,34 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { locate, verify } from '../dist/platform.js'
 import { manage } from '../dist/installer.js'
-import { digest, patch, preload } from '../dist/archive.js'
+import { digest, hash, inspect, patch, preload } from '../dist/archive.js'
+
+function buildAsar(files) {
+  const header = { files: {} }
+  const parts = []
+  let offset = 0
+  for (const [rel, content] of Object.entries(files)) {
+    const bytes = Buffer.from(content)
+    const segs = rel.split('/')
+    let node = header.files
+    for (let i = 0; i < segs.length - 1; i++) {
+      node[segs[i]] ??= { files: {} }
+      node = node[segs[i]].files
+    }
+    node[segs.at(-1)] = {
+      offset: String(offset),
+      size: bytes.length,
+      integrity: { algorithm: 'SHA256', hash: hash(bytes), blockSize: 4194304, blocks: [hash(bytes)] }
+    }
+    parts.push(bytes)
+    offset += bytes.length
+  }
+  const json = Buffer.from(JSON.stringify(header))
+  const head = Buffer.alloc(16 + Math.ceil(json.length / 4) * 4)
+  ;[4, head.length - 8, head.length - 12, json.length].forEach((n, i) => head.writeUInt32LE(n, i * 4))
+  json.copy(head, 16)
+  return Buffer.concat([head, ...parts])
+}
 
 function fixture(t, os) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'observer test-')))
@@ -73,14 +100,75 @@ test('unknown Windows integrity policy and damaged archives fail closed', t => {
   assert.throws(()=>verify(fixture(t,'win32')), /Windows/)
   assert.throws(()=>patch(Buffer.alloc(16)))
 })
-const original = '/Applications/StepCode.app/Contents/Resources/.stepcode-antigravity-observer-backup/app.asar'
-test('real 1.1.1 build and bundled assets', {skip:!existsSync(original)}, () => {
-  const data = readFileSync(original)
+const backupAsar = '/Applications/StepCode.app/Contents/Resources/.stepcode-antigravity-observer-backup/app.asar'
+const liveAsar = '/Applications/StepCode.app/Contents/Resources/app.asar'
+const realAsar = existsSync(backupAsar) ? backupAsar : liveAsar
+test('real StepCode build and bundled assets', {skip:!existsSync(realAsar)}, () => {
+  const data = readFileSync(realAsar)
+  const info = inspect(data)
+  assert.match(info.version, /^\d+\.\d+\.\d+/)
+  assert.equal(info.patched, false)
   const result = patch(data)
-  assert.notEqual(digest(data),digest(result))
+  assert.notEqual(digest(data), digest(result))
+  assert.equal(inspect(result).patched, true)
   assert.ok(result.includes('data:image/png;base64,'))
   assert.ok(result.includes('function pollSession()'))
   assert.ok(!result.includes('/*@include'))
+  assert.throws(() => patch(result), /已安装/)
+})
+
+test('supports compatible StepCode versions and rejects incompatible layouts', () => {
+  const validMain = 'import { ipcMain } from "electron";\nfunction trustedWindow(event, options) {}\nfunction installDesktopIpc(options) {}\n'
+  const validPreload = 'var import_electron = require("electron");\n'
+  for (const ver of ['1.1.1', '1.1.2', '1.2.0']) {
+    const asar = buildAsar({
+      'package.json': JSON.stringify({ name: 'stepcode-desktop', version: ver }),
+      'dist/main.js': validMain,
+      'dist/preload.cjs': validPreload
+    })
+    assert.equal(inspect(asar).version, ver)
+    const patched = patch(asar)
+    assert.equal(inspect(patched).patched, true)
+    assert.throws(() => patch(patched), /已安装/)
+  }
+  const cases = [
+    [{ 'package.json': JSON.stringify({ name: 'other-app', version: '1.1.2' }), 'dist/main.js': validMain, 'dist/preload.cjs': validPreload }, /不支持/],
+    [{ 'package.json': JSON.stringify({ name: 'stepcode-desktop', version: '1.1.2' }), 'dist/main.js': 'import { ipcMain } from "electron";\n', 'dist/preload.cjs': validPreload }, /不兼容/],
+    [{ 'package.json': JSON.stringify({ name: 'stepcode-desktop', version: '1.1.2' }), 'dist/main.js': 'function installDesktopIpc(options) {}', 'dist/preload.cjs': validPreload }, /不兼容/],
+    [{ 'package.json': JSON.stringify({ name: 'stepcode-desktop', version: '1.1.2' }), 'dist/main.js': validMain, 'dist/preload.cjs': 'module.exports = {};' }, /不兼容/],
+  ]
+  for (const [files, pattern] of cases) assert.throws(() => patch(buildAsar(files)), pattern)
+})
+
+test('update works after clean StepCode upgrade and replaces stale version backups', t => {
+  const app = fixture(t, 'darwin')
+  const asarPath = join(app.root, app.asar)
+  const backupDir = join(app.root, app.backup)
+  let currentVer = '1.1.1'
+  let patched = false
+  const hooks = {
+    stopped() {},
+    sign() { writeFileSync(join(app.root, app.info), currentVer) },
+    verify() {},
+    inspect: bytes => ({ version: currentVer, digest: hash(bytes), patched }),
+    patch: bytes => { patched = true; return Buffer.from('patched-' + bytes.toString()) }
+  }
+  // 1) update on a clean upgraded app (no backup present) installs seamlessly
+  assert.match(manage(app, 'update', hooks), /已安装.*1\.1\.1/)
+  assert.equal(readFileSync(asarPath, 'utf8'), 'patched-original')
+  // 2) simulate an in-place StepCode upgrade to clean 1.1.2 while leaving 1.1.1 backup behind
+  currentVer = '1.1.2'
+  patched = false
+  writeFileSync(asarPath, 'original-1.1.2')
+  assert.throws(() => manage(app, 'uninstall', hooks), /不一致/)
+  assert.match(manage(app, 'update', hooks), /已安装.*1\.1\.2/)
+  assert.equal(readFileSync(asarPath, 'utf8'), 'patched-original-1.1.2')
+  assert.equal(readFileSync(join(backupDir, 'app.asar'), 'utf8'), 'original-1.1.2')
+  // 3) uninstall restores clean 1.1.2
+  patched = true
+  assert.equal(manage(app, 'uninstall', hooks), '已恢复原版')
+  assert.equal(readFileSync(asarPath, 'utf8'), 'original-1.1.2')
+  assert.equal(existsSync(backupDir), false)
 })
 
 test('preload compiles, includes all assets and excludes PNG text metadata', () => {

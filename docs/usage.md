@@ -58,7 +58,7 @@
 ## 恢复与排查
 
 - **自定义安装目录**：在命令末尾加 `--app "应用目录"`（macOS 指向 `StepCode.app`，Windows/Linux 指向包含 `resources` 的目录）。
-- **升级与覆盖**：macOS 支持直接运行 `update` 从旧版升级；若 StepCode 自身更新覆盖了补丁，重新安装对应适配版本即可。
+- **升级与覆盖**：macOS 升级 StepCode 本体前，先运行 `uninstall` 恢复官方签名，升级完成后再运行 `update` 或 `install` 重新注入即可（支持 1.1.1 / 1.1.2 及后续结构兼容版本）。
 - **备份与回滚**：原版备份保存在 `app.asar` 同级的 `.stepcode-antigravity-observer-backup`，安装或卸载异常时会自动回滚。如遇意外中断，可保留该备份目录或直接重装原版 StepCode 恢复。
 - **反馈问题**：欢迎在 Issues 中附上系统、版本号与报错信息（注意隐去密钥等个人信息）。
 
@@ -73,5 +73,5 @@ npm run check:release
 使用生成的本地包运行（将 `--help` 替换为 `doctor` / `install` / `update` / `uninstall`）：
 
 ```bash
-npx --offline --yes --package=./stepfun-observer-0.4.4.tgz stepfun-observer --help
+npx --offline --yes --package=./stepfun-observer-0.4.5.tgz stepfun-observer --help
 ```
