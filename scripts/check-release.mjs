@@ -4,10 +4,10 @@ import { readFileSync, lstatSync } from 'node:fs'
 const read = path => readFileSync(path, 'utf8')
 const pkg = JSON.parse(read('package.json'))
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean)
-const allowed = new Set(['package.json', 'README.md', ...pkg.files])
+const allowed = new Set(['package.json', 'README.md', 'LICENSE', ...pkg.files])
 const sensitive = /(?:^|[/\\])(?:\.env(?:\..*)?|\.npmrc|\.DS_Store|api_key|config\.json|.*observer-(?:backup|transaction))$|\.(?:pem|key|p12|asar|log|zip|tgz)$/i
 const secrets = /(?:\/Users\/|\/home\/|[a-z]:\\+Users\\+)[^\s/\\]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:github_pat_|gh[pousr]_|npm_|sk-)[\w-]{20,}|Bearer\s+[A-Za-z0-9._~-]{20,}|(?:api[_-]?key|password|token)["']?\s*[:=]\s*["'][^"'\s]{16,}["']/i
-const domains = new Set(['github.com','cdn.jsdelivr.net','www.w3.org','registry.npmjs.org','example.com','api.example.com','other.example.com'])
+const domains = new Set(['github.com','cdn.jsdelivr.net','www.w3.org','registry.npmjs.org','www.npmjs.com','img.shields.io','github-visitor-counter-tau.vercel.app','example.com','api.example.com','other.example.com'])
 for (const path of new Set([...tracked, ...allowed])) {
   if (sensitive.test(path) || !lstatSync(path).isFile()) throw Error('Unexpected file in source or package')
   if (/\.(png|webp|wav)$/.test(path)) {
@@ -43,7 +43,8 @@ const images = [...read('README.md').matchAll(/<img\b[^>]*>/g)]
 for (const [tag] of images) {
   const url = new URL(tag.match(/src="([^"]+)"/)?.[1] ?? '')
   if (!/alt="[^"]+"/.test(tag)) throw Error('Missing image description')
-  if (url.hostname === 'github.com' && url.pathname.endsWith('/badge.svg')) continue
+  if (url.protocol === 'https:' && url.hostname === 'github.com' && url.pathname.endsWith('/badge.svg')) continue
+  if (url.protocol === 'https:' && url.hostname === 'img.shields.io') continue
   const file = url.pathname.match(/@[a-f0-9]{40}\/(assets\/readme\/[\w-]+\.(?:webp|svg))$/)?.[1]
   if (url.protocol !== 'https:' || url.hostname !== 'cdn.jsdelivr.net' || !tracked.includes(file))
     throw Error('README images must reference tracked, pinned CDN files')

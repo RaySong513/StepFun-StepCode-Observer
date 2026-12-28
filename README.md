@@ -1,10 +1,19 @@
 <div align="center">
   <img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/banner.webp" width="900" alt="StepFun StepCode Observer">
   <p><strong>右键点开 StepFun，看上下文还剩多少、工具调用了几次、这一轮花了多少。</strong></p>
-  <a href="#安装"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/runtime.svg" alt="StepCode 1.1.1 · Node.js 22.14+"></a>
+  <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/releases"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/RaySong513/StepFun-StepCode-Observer?style=flat-square&amp;label=Release&amp;color=2563EB"></a>
+  <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/commits/main"><img alt="Last Commit" src="https://img.shields.io/github/last-commit/RaySong513/StepFun-StepCode-Observer?style=flat-square&amp;label=Last%20Commit&amp;color=0EA5E9"></a>
+  <a href="https://www.npmjs.com/package/stepfun-observer"><img alt="npm Downloads" src="https://img.shields.io/npm/dt/stepfun-observer?style=flat-square&amp;logo=npm&amp;logoColor=white&amp;label=npm%20Downloads&amp;color=CB3837"></a>
+  <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/RaySong513/StepFun-StepCode-Observer/total?style=flat-square&amp;logo=github&amp;logoColor=white&amp;label=GitHub%20Downloads&amp;color=181717"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/RaySong513/StepFun-StepCode-Observer?style=flat-square&amp;label=License&amp;color=16A34A"></a>
+  <br>
+  <a href="#安装"><img alt="StepCode 1.1.2" src="https://img.shields.io/badge/StepCode-1.1.2-635BFF?style=flat-square"></a>
+  <a href="#安装"><img alt="Node.js 22.14+" src="https://img.shields.io/badge/Node.js-22.14%2B-37854A?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white"></a>
   <a href="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml"><img alt="三平台测试" src="https://github.com/RaySong513/StepFun-StepCode-Observer/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <br>
-  <a href="#平台支持"><img src="https://cdn.jsdelivr.net/gh/RaySong513/StepFun-StepCode-Observer@caf42bef3b5b8e432669b118df73c552699ef362/assets/readme/platforms.svg" alt="macOS · Windows Beta · Linux Beta"></a>
+  <a href="#平台支持"><img alt="macOS v0.4.6" src="https://img.shields.io/badge/macOS-v0.4.6-07877E?style=flat-square&amp;logo=apple"></a>
+  <a href="#平台支持"><img alt="Windows Beta" src="https://img.shields.io/badge/Windows-Beta-2563EB?style=flat-square"></a>
+  <a href="#平台支持"><img alt="Linux Beta" src="https://img.shields.io/badge/Linux-Beta-B65E16?style=flat-square&amp;logo=linux&amp;logoColor=white"></a>
 </div>
 
 <table align="center">
@@ -19,26 +28,34 @@
 
 ## 安装
 
-适用于 **StepCode 1.1.1+**（已实测 1.1.1 / 1.1.2），需 **Node.js 22.14+**（无需 Git 或 Python）。退出 StepCode 后运行：
+适用于 **StepCode 1.1.2+**（已实测 1.1.1 / 1.1.2），需 **Node.js 22.14+**（无需 Git 或 Python）。退出 StepCode 后运行一键安装：
 
 ```bash
 npx --yes stepfun-observer@latest install
 ```
 
-- 仅检查环境：将末尾 `install` 换为 `doctor`
-- 自定义安装目录：追加 `--app "应用目录"`
-- 固定版本或离线包：将 `@latest` 换为 `@0.4.5`，或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.5) 下载
+```bash
+# 仅检查环境：
+npx --yes stepfun-observer@latest doctor
+
+# 自定义安装目录：
+npx --yes stepfun-observer@latest install --app "应用目录"
+
+# 固定版本或离线包：
+npx --yes stepfun-observer@0.4.6 install
+```
+或从 [GitHub Release](https://github.com/RaySong513/StepFun-StepCode-Observer/releases/tag/v0.4.6) 下载安装包。
 
 > [!NOTE]
-> 非官方本地补丁，安装时会自动备份原版文件，仅修改本地 `app.asar`（macOS 同步重签）。
+> 非官方本地补丁，安装时会自动备份原版文件，仅修改本地 `app.asar`。
 
 ### 平台支持
 
 | 平台 | 说明 |
 | --- | --- |
 | **macOS** | 已实测支持 |
-| **Windows (Beta)** | 需可写安装目录，欢迎反馈实测结果 |
-| **Linux (Beta)** | 暂不支持 AppImage / Snap 等只读包，欢迎反馈实测结果 |
+| **Windows (Beta)** | 可运行，欢迎反馈实测结果 |
+| **Linux (Beta)** | 可运行，暂不支持 AppImage / Snap，欢迎反馈实测结果 |
 
 ## 看会话
 
@@ -75,3 +92,5 @@ npx --yes stepfun-observer@latest uninstall
 ---
 
 冰蓝泡泡为原创音效；挂件框架改编自 [antigravity-observer](https://github.com/yunjuanyunshu114-byte/antigravity-observer) · [MIT 协议](vendor/LICENSE)
+
+![](https://github-visitor-counter-tau.vercel.app/api?repo=StepFun-StepCode-Observer&displayMode=topCountries&theme=transparent&columns=6&maxflags=60&showlabels=true)

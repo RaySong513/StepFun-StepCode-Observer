@@ -1,7 +1,8 @@
 {
   "name": "stepfun-observer",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "Local StepCode Observer installer",
+  "license": "MIT",
   "repository": "github:RaySong513/StepFun-StepCode-Observer",
   "type": "module",
   "bin": {
